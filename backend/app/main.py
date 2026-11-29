@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, blocks, health, photos
+from app.api import auth, blocks, days, health, photos
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -19,4 +19,5 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(blocks.router)
+app.include_router(days.router)
 app.include_router(photos.router)
