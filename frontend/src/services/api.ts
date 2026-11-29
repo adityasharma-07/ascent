@@ -78,12 +78,12 @@ export const api = {
 
   fireflies: (favoritesOnly = false) =>
     request<Firefly[]>(`/api/fireflies${favoritesOnly ? "?favorites=true" : ""}`),
-  createFirefly: (day: string, title: string, caption: string, photos: File[]) => {
+  createFirefly: (day: string, title: string, caption: string, photos: Blob[]) => {
     const form = new FormData();
     form.append("day", day);
     form.append("title", title);
     if (caption) form.append("caption", caption);
-    photos.forEach((photo) => form.append("photos", photo));
+    photos.forEach((photo) => form.append("photos", photo, "photo.jpg"));
     return request<Firefly>("/api/fireflies", { method: "POST", body: form });
   },
   updateFirefly: (
