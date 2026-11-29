@@ -28,6 +28,11 @@ rather than 403 so ids can't be probed. `tests/test_blocks.py` checks this.
 Storing minutes from midnight keeps time zones out of it, and blocks after
 midnight go above 1440 so a late study session stays on the right day.
 
+**The jar avoids recent repeats on the server.** The client sends the ids it
+showed last (up to five) and the server picks randomly among the rest. When
+everything has been seen it allows repeats, but never the one shown last.
+Keeping the rule server-side means it's tested in one place.
+
 **Scoring is a separate module.** `app/scoring` takes plain dataclasses and
 has no database access, so the rules are tested without fixtures.
 
@@ -41,6 +46,8 @@ has no database access, so the rules are tested without fixtures.
 | photos | id, user_id, storage_key, content_type, created_at |
 | water_logs | id, user_id, day, logged_at |
 | photo_opt_outs | user_id, task_key |
+| fireflies | id, user_id, day, title, caption, is_favorite, created_at |
+| firefly_photos | firefly_id, photo_id, sort_index |
 
 ## Scoring
 
