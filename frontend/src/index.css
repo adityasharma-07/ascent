@@ -368,3 +368,38 @@ label.inline {
   margin: 6px 0 0;
   line-height: 1.45;
 }
+
+.jar-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding-top: 18px;
+}
+.jar {
+  width: 210px;
+  height: auto;
+}
+.jar-lid {
+  fill: #2a3b33;
+  stroke: var(--rule);
+}
+.jar-glass {
+  fill: rgba(170, 220, 190, 0.05);
+  stroke: rgba(214, 232, 220, 0.35);
+  stroke-width: 1.5;
+}
+.jar-dot {
+  fill: #f1fca0;
+  filter: drop-shadow(0 0 4px rgba(222, 255, 120, 0.9));
+  animation: glow 3.5s ease-in-out infinite alternate;
+}
+.jar-page a {
+  color: var(--mind);
+}
+.pulled {
+  width: min(320px, 100%);
+  text-align: left;
+  margin-top: 14px;
+}
