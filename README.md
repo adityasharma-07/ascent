@@ -1,13 +1,15 @@
 # Ascent
 
 A day planner where each block of the day is finished with a photo, so the
-plan doubles as a record of what actually happened. It started as an iOS app I
+plan doubles as a record of what actually happened. Moments worth keeping can
+be saved as fireflies, and a jar brings a random one back later. It started as an iOS app I
 built for myself; this is the web version, so family and friends can use it on
 any phone or laptop.
 
 ## How it's put together
 
-- `backend/app/api`: FastAPI routes for auth, blocks, days and photos.
+- `backend/app/api`: FastAPI routes for auth, blocks, days, photos and
+  fireflies (saved moments, plus the jar that resurfaces a random one).
 - `backend/app/services`: queries and rules shared by the routes, including
   the CSV importer. Every query is filtered by the logged-in user.
 - `backend/app/scoring`: the day score and rings. Plain Python with no
