@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user
 from app.database.session import get_db
 from app.models import Block, BlockState, User
-from app.schemas.blocks import BlockCreate, BlockOut, BlockUpdate
+from app.schemas.blocks import BlockCreate, BlockOut, BlockUpdate, ImportResult, ImportWarning
 from app.services import blocks as svc
-from app.services import photos
+from app.services import csv_import, photos
 
 router = APIRouter(prefix="/api/blocks", tags=["blocks"])
 
@@ -115,3 +115,43 @@ def skip_block(
     block.state = BlockState.planned if block.state == BlockState.skipped else BlockState.skipped
     db.commit()
     return block
+
+
+@router.post("/import", response_model=ImportResult)
+async def import_csv(
+    file: UploadFile = File(...),
+    replace: bool = True,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> ImportResult:
+    """Import a day-plan CSV. With replace=true, unfinished blocks on the
+    imported days are replaced; finished blocks are always kept."""
+    text = (await file.read()).decode("utf-8", errors="replace")
+    parsed = csv_import.parse(text)
+    days = sorted({row.day for row in parsed.rows})
+    if replace:
+        for day in days:
+            for old in svc.blocks_for_day(db, user, day):
+                if old.state != BlockState.done:
+                    db.delete(old)
+    for row in parsed.rows:
+        db.add(
+            Block(
+                user_id=user.id,
+                day=row.day,
+                title=row.title,
+                category=row.category,
+                start_min=row.start_min,
+                end_min=row.end_min,
+                notes=row.notes,
+                is_optional=row.is_optional,
+                needs_photo=svc.default_needs_photo(db, user, row.title),
+                source="csv",
+            )
+        )
+    db.commit()
+    return ImportResult(
+        imported=len(parsed.rows),
+        days=days,
+        warnings=[ImportWarning(**vars(w)) for w in parsed.warnings],
+    )

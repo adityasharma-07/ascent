@@ -85,3 +85,23 @@ def test_skip_toggles_and_uncomplete_resets(client, user):
     client.post(f"/api/blocks/{block['id']}/complete")
     undone = client.post(f"/api/blocks/{block['id']}/uncomplete").json()
     assert undone["state"] == "planned" and undone["completed_at"] is None
+
+
+def test_csv_import_replaces_unfinished_and_keeps_done(client, user):
+    keep = make_block(client, title="Morning run", needs_photo=False)
+    client.post(f"/api/blocks/{keep['id']}/complete")
+    make_block(client, title="Old plan")
+
+    csv = (
+        "date,start_time,end_time,title,category,notes,reminder_minutes,proof_type,is_optional\n"
+        f"{DAY},16:15,16:30,Study block,school,,5,checkin,false\n"
+        f"{DAY},18:20,19:30,Dinner,social,,5,none,false\n"
+    )
+    result = client.post("/api/blocks/import", files={"file": ("plan.csv", csv, "text/csv")})
+    assert result.status_code == 200
+    assert result.json()["imported"] == 2
+
+    blocks = client.get("/api/blocks", params={"day": DAY}).json()
+    assert [b["title"] for b in blocks] == ["Morning run", "Study block", "Dinner"]
+    imported = [b for b in blocks if b["source"] == "csv"]
+    assert all(b["needs_photo"] for b in imported), "CSV proof_type is ignored: photo by default"
