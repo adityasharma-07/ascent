@@ -1,0 +1,68 @@
+# Ascent
+
+A day planner where each block of the day is finished with a photo, so the
+plan doubles as a record of what actually happened. It runs in the browser on any phone or laptop.
+
+## How it's put together
+
+- `backend/app/api`: FastAPI routes for auth, blocks, days and photos.
+- `backend/app/services`: queries and rules shared by the routes, including
+  the CSV importer. Every query is filtered by the logged-in user.
+- `backend/app/scoring`: the day score and rings. Plain Python with no
+  database access.
+- `backend/app/models`: SQLAlchemy models; migrations live in `backend/alembic`.
+- `frontend/src`: React + TypeScript (Vite). `services/api.ts` is the only
+  place that calls the backend.
+
+Design notes and the scoring rules are in [docs/design.md](docs/design.md).
+
+## Running it
+
+Needs Python 3.12+, Node 24+ and PostgreSQL.
+
+```bash
+cp .env.example .env
+createdb ascent
+createdb ascent_test
+
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. To try it on a phone, use your computer's local IP
+address instead of localhost while on the same Wi-Fi.
+
+## Tests
+
+```bash
+cd backend && pytest
+cd frontend && npm test
+```
+
+CI runs these plus linting, formatting, type checks, a migration check and the
+production build on every pull request.
+
+## CSV plans
+
+A day can be imported from a CSV with these columns:
+
+```
+date,start_time,end_time,title,category,notes,reminder_minutes,proof_type,is_optional
+2026-11-26,16:15,16:30,Study block,school,Phone away,5,,false
+```
+
+Categories are school, work, gym, health, nutrition, social, life and other.
+Rows before 4am on the following day count toward the night before.
+`reminder_minutes` and `proof_type` are accepted but not used yet.
