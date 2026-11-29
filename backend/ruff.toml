@@ -1,0 +1,12 @@
+line-length = 100
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[lint]
+extend-select = ["I", "UP", "B", "SIM"]
+# FastAPI's `Depends(...)` in argument defaults is the intended pattern.
+ignore = ["B008"]
+
+[lint.isort]
+known-first-party = ["app"]
+known-third-party = ["alembic"]
