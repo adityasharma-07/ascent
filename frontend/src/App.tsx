@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Fireflies } from "./components/Fireflies";
 import { Layout } from "./components/Layout";
 import { FirefliesPage } from "./pages/FirefliesPage";
+import { JarPage } from "./pages/JarPage";
 import { LoginPage } from "./pages/LoginPage";
 import { TodayPage } from "./pages/TodayPage";
 import { api } from "./services/api";
@@ -11,16 +12,18 @@ import type { User } from "./types/api";
 export default function App() {
   // undefined = still checking the session cookie; null = logged out.
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  // The jar's own fireflies are the point of that page; background ones would blur into them.
+  const showBackground = useLocation().pathname !== "/jar";
 
   useEffect(() => {
     api.me().then(setUser, () => setUser(null));
   }, []);
 
-  if (user === undefined) return <Fireflies />;
+  if (user === undefined) return showBackground ? <Fireflies /> : null;
 
   return (
     <>
-      <Fireflies />
+      {showBackground && <Fireflies />}
       <Routes>
         <Route
           path="/login"
@@ -36,6 +39,7 @@ export default function App() {
           >
             <Route path="/" element={<TodayPage />} />
             <Route path="/fireflies" element={<FirefliesPage />} />
+            <Route path="/jar" element={<JarPage />} />
           </Route>
         ) : (
           <Route path="/" element={<Navigate to="/login" replace />} />
