@@ -56,6 +56,11 @@ cd frontend && npm test
 CI runs these plus linting, formatting, type checks, a migration check and the
 production build on every pull request.
 
+## Deploying
+
+One Docker container serves the API and the built frontend. See
+[docs/deploy.md](docs/deploy.md) for the Render and Supabase setup.
+
 ## CSV plans
 
 A day can be imported from a CSV with these columns:
