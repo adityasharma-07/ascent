@@ -39,3 +39,11 @@ def test_s3_storage_round_trip():
     assert storage.get("u/p.jpg") == b"img"
     storage.delete("u/p.jpg")
     assert storage.get("u/p.jpg") is None
+
+
+def test_s3_client_uses_path_style_urls():
+    from app.services.storage import _s3_client
+
+    client = _s3_client("https://example.supabase.co/storage/v1/s3", "us-east-1", "id", "secret")
+    url = client.generate_presigned_url("get_object", Params={"Bucket": "photos", "Key": "a.jpg"})
+    assert url.startswith("https://example.supabase.co/storage/v1/s3/photos/a.jpg")
