@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../services/api";
 import type { Firefly } from "../types/api";
+import { shrinkImage } from "../utils/images";
 import { planDay } from "../utils/time";
 
 const MAX_PHOTOS = 10;
@@ -19,7 +20,8 @@ export function FireflyComposer({ onSaved }: { onSaved: (firefly: Firefly) => vo
     setBusy(true);
     setError(null);
     try {
-      onSaved(await api.createFirefly(day, title, caption, photos));
+      const shrunk = await Promise.all(photos.map(shrinkImage));
+      onSaved(await api.createFirefly(day, title, caption, shrunk));
       setTitle("");
       setCaption("");
       setPhotos([]);

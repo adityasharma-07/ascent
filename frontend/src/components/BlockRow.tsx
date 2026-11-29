@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { api } from "../services/api";
 import type { Block } from "../types/api";
+import { shrinkImage } from "../utils/images";
 import { rangeLabel } from "../utils/time";
 
 /** One timeline row. Completing a block that needs a photo opens the camera
@@ -58,7 +59,7 @@ export function BlockRow({
         onChange={(e) => {
           const photo = e.target.files?.[0];
           e.target.value = "";
-          if (photo) run(() => api.completeBlock(block.id, photo));
+          if (photo) run(async () => api.completeBlock(block.id, await shrinkImage(photo)));
         }}
       />
       <div className="block-body">
