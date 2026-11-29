@@ -35,3 +35,8 @@ async def save_upload(db: Session, user: User, upload: UploadFile) -> Photo:
 
 def path_for(photo: Photo) -> Path:
     return get_settings().upload_path / photo.storage_key
+
+
+def delete_photo(db: Session, photo: Photo) -> None:
+    path_for(photo).unlink(missing_ok=True)
+    db.delete(photo)
