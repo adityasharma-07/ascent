@@ -1,7 +1,17 @@
 import uuid
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.api.deps import current_user
@@ -44,6 +54,18 @@ async def create_firefly(
         )
     firefly = await svc.create_firefly(db, user, day, title, caption, photos)
     db.commit()
+    return FireflyOut.of(firefly)
+
+
+@router.get("/jar", response_model=FireflyOut, responses={204: {"description": "The jar is empty"}})
+def pull_from_jar(
+    recent: list[uuid.UUID] = Query(default=[]),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> FireflyOut | Response:
+    firefly = svc.pull_from_jar(db, user, recent)
+    if firefly is None:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
     return FireflyOut.of(firefly)
 
 

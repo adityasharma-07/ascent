@@ -1,3 +1,4 @@
+import random
 import uuid
 from datetime import date
 
@@ -46,3 +47,17 @@ def delete_firefly(db: Session, firefly: Firefly) -> None:
         photo = db.get(Photo, photo_id)
         if photo is not None:
             photos.delete_photo(db, photo)
+
+
+def pull_from_jar(
+    db: Session, user: User, recent: list[uuid.UUID], rng: random.Random | None = None
+) -> Firefly | None:
+    """A random firefly, skipping the recently shown ones while others are left."""
+    everything = list_fireflies(db, user)
+    if not everything:
+        return None
+    fresh = [f for f in everything if f.id not in recent]
+    if not fresh:
+        # Seen them all: allow repeats, but never the one shown last.
+        fresh = [f for f in everything if not recent or f.id != recent[-1]] or everything
+    return (rng or random).choice(fresh)
