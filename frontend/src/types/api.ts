@@ -51,3 +51,13 @@ export interface NewBlock {
   notes?: string | null;
   is_optional?: boolean;
 }
+
+export interface Firefly {
+  id: string;
+  day: string;
+  title: string;
+  caption: string | null;
+  is_favorite: boolean;
+  created_at: string;
+  photo_ids: string[];
+}

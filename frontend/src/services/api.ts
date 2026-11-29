@@ -1,5 +1,5 @@
 // All backend calls go through this module so error handling lives in one place.
-import type { Block, DaySummary, ImportResult, NewBlock, User } from "../types/api";
+import type { Block, DaySummary, Firefly, ImportResult, NewBlock, User } from "../types/api";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
 
@@ -74,6 +74,27 @@ export const api = {
     const form = new FormData();
     form.append("file", file);
     return request<ImportResult>("/api/blocks/import", { method: "POST", body: form });
+  },
+
+  fireflies: (favoritesOnly = false) =>
+    request<Firefly[]>(`/api/fireflies${favoritesOnly ? "?favorites=true" : ""}`),
+  createFirefly: (day: string, title: string, caption: string, photos: File[]) => {
+    const form = new FormData();
+    form.append("day", day);
+    form.append("title", title);
+    if (caption) form.append("caption", caption);
+    photos.forEach((photo) => form.append("photos", photo));
+    return request<Firefly>("/api/fireflies", { method: "POST", body: form });
+  },
+  updateFirefly: (
+    id: string,
+    changes: Partial<Pick<Firefly, "title" | "caption" | "is_favorite">>,
+  ) => request<Firefly>(`/api/fireflies/${id}`, { method: "PATCH", body: json(changes) }),
+  deleteFirefly: (id: string) => request<void>(`/api/fireflies/${id}`, { method: "DELETE" }),
+  /** Resolves to undefined when the jar is empty (204). */
+  pullFromJar: (recent: string[]) => {
+    const query = new URLSearchParams(recent.map((id) => ["recent", id]));
+    return request<Firefly | undefined>(`/api/fireflies/jar?${query}`);
   },
 
   photoUrl: (photoId: string) => `${API_BASE_URL}/api/photos/${photoId}`,
