@@ -88,6 +88,21 @@ body {
   border-bottom: 1px solid var(--rule);
   padding-bottom: 10px;
 }
+.tabs {
+  display: flex;
+  gap: 22px;
+  margin: 12px 0 4px;
+}
+.tabs a {
+  color: var(--muted);
+  text-decoration: none;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+.tabs a.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
 .muted {
   color: var(--muted);
 }

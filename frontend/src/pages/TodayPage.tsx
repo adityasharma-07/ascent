@@ -3,11 +3,11 @@ import { AddBlockForm } from "../components/AddBlockForm";
 import { BlockRow } from "../components/BlockRow";
 import { Rings } from "../components/Rings";
 import { api } from "../services/api";
-import type { DaySummary, User } from "../types/api";
+import type { DaySummary } from "../types/api";
 import { nowAndNext } from "../utils/nowNext";
 import { minutesIntoPlanDay, planDay, rangeLabel, shiftDay } from "../utils/time";
 
-export function TodayPage({ user, onLogout }: { user: User; onLogout: () => void }) {
+export function TodayPage() {
   const [day, setDay] = useState(planDay());
   const [summary, setSummary] = useState<DaySummary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,17 +51,7 @@ export function TodayPage({ user, onLogout }: { user: User; onLogout: () => void
   }
 
   return (
-    <main className="page">
-      <header className="topbar">
-        <h1 className="brand">Ascent</h1>
-        <div className="muted small">
-          {user.display_name} ·{" "}
-          <button className="link small" onClick={onLogout}>
-            Log out
-          </button>
-        </div>
-      </header>
-
+    <>
       <nav className="day-nav">
         <button
           className="link"
@@ -152,6 +142,6 @@ export function TodayPage({ user, onLogout }: { user: User; onLogout: () => void
           )}
         </>
       )}
-    </main>
+    </>
   );
 }
