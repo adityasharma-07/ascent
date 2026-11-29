@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,6 +20,14 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     session_days: int = 30
     max_photo_bytes: int = 10 * 1024 * 1024
+
+    # "local" keeps photos in upload_dir; "s3" uses any S3-compatible bucket.
+    storage_backend: Literal["local", "s3"] = "local"
+    s3_endpoint_url: str = ""
+    s3_region: str = "us-east-1"
+    s3_bucket: str = ""
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
 
     @property
     def upload_path(self) -> Path:
