@@ -1,0 +1,80 @@
+// All backend calls go through this module so error handling lives in one place.
+import type { Block, DaySummary, ImportResult, NewBlock, User } from "../types/api";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const isForm = init.body instanceof FormData;
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: isForm ? init.headers : { "Content-Type": "application/json", ...init.headers },
+    });
+  } catch {
+    throw new ApiError(0, "Can't reach the server. Is the backend running?");
+  }
+  if (!response.ok) {
+    let message = response.statusText;
+    try {
+      const body = await response.json();
+      if (typeof body.detail === "string") message = body.detail;
+      else if (Array.isArray(body.detail)) message = body.detail[0]?.msg ?? message;
+    } catch {
+      // Non-JSON error body: keep the status text.
+    }
+    throw new ApiError(response.status, message);
+  }
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+}
+
+const json = (body: unknown) => JSON.stringify(body);
+
+export const api = {
+  me: () => request<User>("/api/auth/me"),
+  login: (email: string, password: string) =>
+    request<User>("/api/auth/login", { method: "POST", body: json({ email, password }) }),
+  register: (email: string, display_name: string, password: string) =>
+    request<User>("/api/auth/register", {
+      method: "POST",
+      body: json({ email, display_name, password }),
+    }),
+  logout: () => request<void>("/api/auth/logout", { method: "POST" }),
+
+  day: (day: string) => request<DaySummary>(`/api/days/${day}`),
+  logWater: (day: string) => request<DaySummary>(`/api/days/${day}/water`, { method: "POST" }),
+  undoWater: (day: string) =>
+    request<DaySummary>(`/api/days/${day}/water/last`, { method: "DELETE" }),
+
+  createBlock: (block: NewBlock) =>
+    request<Block>("/api/blocks", { method: "POST", body: json(block) }),
+  updateBlock: (id: string, changes: Partial<Block> & { remember_photo_choice?: boolean }) =>
+    request<Block>(`/api/blocks/${id}`, { method: "PATCH", body: json(changes) }),
+  deleteBlock: (id: string) => request<void>(`/api/blocks/${id}`, { method: "DELETE" }),
+  completeBlock: (id: string, photo?: Blob) => {
+    const form = new FormData();
+    if (photo) form.append("photo", photo, "proof.jpg");
+    return request<Block>(`/api/blocks/${id}/complete`, { method: "POST", body: form });
+  },
+  uncompleteBlock: (id: string) =>
+    request<Block>(`/api/blocks/${id}/uncomplete`, { method: "POST" }),
+  skipBlock: (id: string) => request<Block>(`/api/blocks/${id}/skip`, { method: "POST" }),
+  importCsv: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<ImportResult>("/api/blocks/import", { method: "POST", body: form });
+  },
+
+  photoUrl: (photoId: string) => `${API_BASE_URL}/api/photos/${photoId}`,
+};
