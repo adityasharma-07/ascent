@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Protocol
 
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
 from app.core.config import get_settings
@@ -62,6 +63,8 @@ def _s3_client(endpoint_url: str, region: str, access_key: str, secret_key: str)
         region_name=region,
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_key,
+        # Supabase and most non-AWS providers only accept bucket-in-path URLs.
+        config=Config(s3={"addressing_style": "path"}),
     )
 
 
