@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, blocks, days, fireflies, health, photos
 from app.core.config import get_settings
+from app.core.frontend import mount_frontend
 
 settings = get_settings()
 
@@ -22,3 +23,6 @@ app.include_router(blocks.router)
 app.include_router(days.router)
 app.include_router(fireflies.router)
 app.include_router(photos.router)
+
+if settings.serve_frontend:
+    mount_frontend(app, settings.frontend_dist_path)
