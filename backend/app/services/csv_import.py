@@ -55,16 +55,33 @@ def parse_time(text: str) -> int | None:
     return hours * 60 + minutes
 
 
+def extract_table(text: str) -> tuple[str, int]:
+    """The CSV inside `text` and the line its header is on.
+
+    Plans pasted from an AI chat come wrapped in prose and ``` fences, so this
+    starts at the header row and stops at the next fence.
+    """
+    lines = text.lstrip("\ufeff").splitlines()
+    start = next((i for i, line in enumerate(lines) if "start_time" in line.lower()), 0)
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("```")),
+        len(lines),
+    )
+    return "\n".join(lines[start:end]), start
+
+
 def parse(text: str) -> ParseResult:
     result = ParseResult()
-    reader = csv.DictReader(io.StringIO(text.lstrip("﻿")))
+    table, header_offset = extract_table(text)
+    reader = csv.DictReader(io.StringIO(table))
     if reader.fieldnames is None:
         result.warnings.append(Warning(1, "The file is empty.", row_skipped=True))
         return result
     reader.fieldnames = [name.strip().lower() for name in reader.fieldnames]
 
     raw_rows: list[tuple[int, date, int, dict[str, str]]] = []
-    for index, record in enumerate(reader, start=2):
+    for record in reader:
+        index = reader.line_num + header_offset
         values = {k: (v or "").strip() for k, v in record.items() if k}
         if not any(values.values()):
             continue
