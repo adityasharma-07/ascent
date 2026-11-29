@@ -139,6 +139,7 @@ label {
 }
 input,
 select,
+textarea,
 button {
   font: inherit;
   color: var(--text);
@@ -313,4 +314,57 @@ button.link.danger {
 }
 .empty {
   margin-top: 28px;
+}
+
+.intro {
+  margin: 16px 0 12px;
+}
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.composer textarea {
+  resize: vertical;
+}
+.composer-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.file-button {
+  flex-direction: row;
+  cursor: pointer;
+  padding: 8px 11px;
+  border: 1px dashed var(--rule);
+  border-radius: 2px;
+  color: var(--mind);
+}
+label.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.firefly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 26px 18px;
+  margin-top: 8px;
+}
+.firefly img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+.firefly h3 {
+  margin: 6px 0 2px;
+  font-size: 1.05rem;
+}
+.caption {
+  margin: 6px 0 0;
+  line-height: 1.45;
 }

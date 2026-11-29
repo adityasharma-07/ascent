@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { Fireflies } from "./components/Fireflies";
 import { Layout } from "./components/Layout";
+import { FirefliesPage } from "./pages/FirefliesPage";
 import { LoginPage } from "./pages/LoginPage";
 import { TodayPage } from "./pages/TodayPage";
 import { api } from "./services/api";
@@ -34,6 +35,7 @@ export default function App() {
             }
           >
             <Route path="/" element={<TodayPage />} />
+            <Route path="/fireflies" element={<FirefliesPage />} />
           </Route>
         ) : (
           <Route path="/" element={<Navigate to="/login" replace />} />
