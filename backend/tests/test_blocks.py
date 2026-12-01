@@ -103,5 +103,6 @@ def test_csv_import_replaces_unfinished_and_keeps_done(client, user):
 
     blocks = client.get("/api/blocks", params={"day": DAY}).json()
     assert [b["title"] for b in blocks] == ["Morning run", "Study block", "Dinner"]
-    imported = [b for b in blocks if b["source"] == "csv"]
-    assert all(b["needs_photo"] for b in imported), "CSV proof_type is ignored: photo by default"
+    by_title = {b["title"]: b for b in blocks}
+    assert by_title["Study block"]["needs_photo"] is True, "checkin keeps the photo default"
+    assert by_title["Dinner"]["needs_photo"] is False, "proof_type none means no photo needed"

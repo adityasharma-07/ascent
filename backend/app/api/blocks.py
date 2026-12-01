@@ -145,7 +145,7 @@ async def import_csv(
                 end_min=row.end_min,
                 notes=row.notes,
                 is_optional=row.is_optional,
-                needs_photo=svc.default_needs_photo(db, user, row.title),
+                needs_photo=not row.photo_optional and svc.default_needs_photo(db, user, row.title),
                 source="csv",
             )
         )
