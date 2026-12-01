@@ -10,6 +10,7 @@ email-validator==2.4.0
 argon2-cffi==25.1.0
 python-multipart==0.0.34
 boto3==1.44.13
+mcp==2.3.0
 
 # Testing & linting
 pytest==9.1.1
