@@ -6,11 +6,15 @@ import { parseClock } from "../utils/time";
 const CATEGORIES: Category[] = [
   "school",
   "work",
+  "career",
   "gym",
   "health",
   "nutrition",
+  "rest",
   "social",
   "life",
+  "admin",
+  "travel",
   "other",
 ];
 
