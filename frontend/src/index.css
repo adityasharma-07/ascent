@@ -8,6 +8,7 @@
   --mind: #7cc9bd;
   --life: #e8b25c;
   --danger: #ef8e7f;
+  --water: #6fb7e0;
   color-scheme: dark;
   font-family: "Bricolage Grotesque", sans-serif;
 }
@@ -228,7 +229,29 @@ button.link.danger {
 .water {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
+.bottles {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+  background: none;
+  border: none;
+}
+.bottle {
+  width: 26px;
+  height: auto;
+}
+.bottle-glass {
+  fill: none;
+  stroke: rgba(214, 232, 220, 0.45);
+  stroke-width: 1.5;
+}
+.bottle-water {
+  fill: var(--water);
+  transition:
+    y 0.4s ease,
+    height 0.4s ease;
 }
 
 .toolbar {
