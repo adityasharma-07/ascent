@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddBlockForm } from "../components/AddBlockForm";
 import { BlockRow } from "../components/BlockRow";
+import { PlanWithAI } from "../components/PlanWithAI";
 import { Rings } from "../components/Rings";
 import { api } from "../services/api";
 import type { DaySummary } from "../types/api";
 import { nowAndNext } from "../utils/nowNext";
 import { minutesIntoPlanDay, planDay, rangeLabel, shiftDay } from "../utils/time";
+
+const WELCOMED_KEY = "ascent.welcomed";
 
 export function TodayPage() {
   const [day, setDay] = useState(planDay());
@@ -13,6 +16,15 @@ export function TodayPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const csvInput = useRef<HTMLInputElement>(null);
+  // First visit on this device opens the welcome; afterwards the toolbar button does.
+  const [planner, setPlanner] = useState<"welcome" | "plan" | null>(() =>
+    localStorage.getItem(WELCOMED_KEY) ? null : "welcome",
+  );
+
+  function closePlanner() {
+    localStorage.setItem(WELCOMED_KEY, "1");
+    setPlanner(null);
+  }
 
   const reload = useCallback(() => {
     api.day(day).then(
@@ -109,6 +121,9 @@ export function TodayPage() {
           </section>
 
           <div className="toolbar">
+            <button className="primary" onClick={() => setPlanner("plan")}>
+              Plan with AI
+            </button>
             <button onClick={() => csvInput.current?.click()}>Import CSV</button>
             <input
               ref={csvInput}
@@ -123,6 +138,14 @@ export function TodayPage() {
             />
             {notice && <span className="muted small">{notice}</span>}
           </div>
+
+          {planner && (
+            <PlanWithAI
+              welcome={planner === "welcome"}
+              onImport={importCsv}
+              onClose={closePlanner}
+            />
+          )}
 
           <AddBlockForm day={day} onAdded={reload} />
 
