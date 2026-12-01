@@ -33,6 +33,14 @@ showed last (up to five) and the server picks randomly among the rest. When
 everything has been seen it allows repeats, but never the one shown last.
 Keeping the rule server-side means it's tested in one place.
 
+**MCP tools reuse the service layer.** The MCP server is mounted inside the
+FastAPI app and its tools call the same functions as the REST routes, so
+ownership checks aren't duplicated. Access uses personal access tokens
+(hashed like session tokens) checked by a small ASGI wrapper before any MCP
+handling. The MCP SDK's built-in auth expects a full OAuth server, which is
+more than a personal token needs; OAuth would be the next step for clients
+that require it, like Claude.ai's web connectors.
+
 **Scoring is a separate module.** `app/scoring` takes plain dataclasses and
 has no database access, so the rules are tested without fixtures.
 
@@ -46,8 +54,9 @@ has no database access, so the rules are tested without fixtures.
 | photos | id, user_id, storage_key, content_type, created_at |
 | water_logs | id, user_id, day, logged_at |
 | photo_opt_outs | user_id, task_key |
-| fireflies | id, user_id, day, title, caption, is_favorite, created_at |
+| fireflies | id, user_id, day, title, caption, is_favorite, block_id, created_at |
 | firefly_photos | firefly_id, photo_id, sort_index |
+| api_tokens | id, user_id, name, token_hash, prefix, created_at, last_used_at |
 
 ## Scoring
 

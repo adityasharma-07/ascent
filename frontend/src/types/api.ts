@@ -72,3 +72,15 @@ export interface Firefly {
   created_at: string;
   photo_ids: string[];
 }
+
+export interface ApiToken {
+  id: string;
+  name: string;
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface NewApiToken extends ApiToken {
+  token: string;
+}

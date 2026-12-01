@@ -70,6 +70,15 @@ replies with a CSV that can be pasted straight back into the app, code fences
 and all. A backend test imports the prompt's example CSV, so the prompt and
 the importer can't drift apart.
 
+## MCP server
+
+Ascent is also an MCP server at `/mcp`, so assistants like Claude Code, Cursor
+and Claude Desktop can read and edit a user's plan directly. Users create a
+personal access token on the Connect AI page, which also shows the setup for
+each client. The tools (`backend/app/mcp_server.py`) call the same service
+functions as the REST API. There's deliberately no tool for completing a
+block: that still takes a photo in the app.
+
 ## CSV plans
 
 ```
