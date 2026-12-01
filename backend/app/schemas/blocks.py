@@ -4,7 +4,20 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-Category = Literal["school", "work", "gym", "health", "nutrition", "social", "life", "other"]
+Category = Literal[
+    "school",
+    "work",
+    "career",
+    "gym",
+    "health",
+    "nutrition",
+    "rest",
+    "social",
+    "life",
+    "admin",
+    "travel",
+    "other",
+]
 
 # Minutes may run past midnight (up to 06:00 the next morning).
 MAX_MINUTE = 1440 + 360

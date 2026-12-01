@@ -12,9 +12,15 @@ import io
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from app.scoring.engine import RING_FOR_CATEGORY
+
 CUTOFF_MIN = 4 * 60
 DEFAULT_LENGTH_MIN = 30
-CATEGORIES = {"school", "work", "gym", "health", "nutrition", "social", "life", "other"}
+CATEGORIES = set(RING_FOR_CATEGORY)
+# proof_type values from the planner prompt. Only these two mean "no photo
+# needed"; checkin, photo and media keep the app's photo-by-default rule.
+PHOTO_OPTIONAL = {"none", "optional_photo"}
+PROOF_TYPES = PHOTO_OPTIONAL | {"checkin", "photo", "media"}
 TRUE_WORDS = {"true", "yes", "y", "1"}
 FALSE_WORDS = {"false", "no", "n", "0", ""}
 
@@ -29,6 +35,7 @@ class Row:
     category: str
     notes: str | None
     is_optional: bool
+    photo_optional: bool = False
 
 
 @dataclass
@@ -55,16 +62,33 @@ def parse_time(text: str) -> int | None:
     return hours * 60 + minutes
 
 
+def extract_table(text: str) -> tuple[str, int]:
+    """The CSV inside `text` and the line its header is on.
+
+    Plans pasted from an AI chat come wrapped in prose and ``` fences, so this
+    starts at the header row and stops at the next fence.
+    """
+    lines = text.lstrip("\ufeff").splitlines()
+    start = next((i for i, line in enumerate(lines) if "start_time" in line.lower()), 0)
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("```")),
+        len(lines),
+    )
+    return "\n".join(lines[start:end]), start
+
+
 def parse(text: str) -> ParseResult:
     result = ParseResult()
-    reader = csv.DictReader(io.StringIO(text.lstrip("﻿")))
+    table, header_offset = extract_table(text)
+    reader = csv.DictReader(io.StringIO(table))
     if reader.fieldnames is None:
         result.warnings.append(Warning(1, "The file is empty.", row_skipped=True))
         return result
     reader.fieldnames = [name.strip().lower() for name in reader.fieldnames]
 
     raw_rows: list[tuple[int, date, int, dict[str, str]]] = []
-    for index, record in enumerate(reader, start=2):
+    for record in reader:
+        index = reader.line_num + header_offset
         values = {k: (v or "").strip() for k, v in record.items() if k}
         if not any(values.values()):
             continue
@@ -124,6 +148,12 @@ def parse(text: str) -> ParseResult:
             )
             category = "other"
 
+        proof = values.get("proof_type", "").lower()
+        if proof and proof not in PROOF_TYPES:
+            result.warnings.append(
+                Warning(line, f"'{title}': unknown proof_type '{proof}', asking for a photo.")
+            )
+
         optional_text = values.get("is_optional", "").lower()
         if optional_text not in TRUE_WORDS | FALSE_WORDS:
             result.warnings.append(
@@ -142,6 +172,7 @@ def parse(text: str) -> ParseResult:
                 category=category,
                 notes=values.get("notes") or None,
                 is_optional=optional_text in TRUE_WORDS,
+                photo_optional=proof in PHOTO_OPTIONAL,
             )
         )
     result.rows.sort(key=lambda r: (r.day, r.start_min))

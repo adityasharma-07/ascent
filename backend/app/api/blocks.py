@@ -9,7 +9,7 @@ from app.database.session import get_db
 from app.models import Block, BlockState, User
 from app.schemas.blocks import BlockCreate, BlockOut, BlockUpdate, ImportResult, ImportWarning
 from app.services import blocks as svc
-from app.services import csv_import, photos
+from app.services import csv_import, fireflies, photos
 
 router = APIRouter(prefix="/api/blocks", tags=["blocks"])
 
@@ -93,6 +93,7 @@ async def complete_block(
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "This block needs a photo"
         ) from None
+    fireflies.save_from_block(db, user, block)
     db.commit()
     return block
 
@@ -145,7 +146,7 @@ async def import_csv(
                 end_min=row.end_min,
                 notes=row.notes,
                 is_optional=row.is_optional,
-                needs_photo=svc.default_needs_photo(db, user, row.title),
+                needs_photo=not row.photo_optional and svc.default_needs_photo(db, user, row.title),
                 source="csv",
             )
         )

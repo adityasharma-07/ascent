@@ -61,15 +61,27 @@ production build on every pull request.
 One Docker container serves the API and the built frontend. See
 [docs/deploy.md](docs/deploy.md) for the Render and Supabase setup.
 
-## CSV plans
+## Planning with an AI assistant
 
-A day can be imported from a CSV with these columns:
+Ascent ships a planning prompt (`frontend/public/ascent-planner-prompt.md`)
+that users copy or download from the Plan with AI panel and paste into any AI
+assistant. The assistant asks about their routine, helps plan the day, and
+replies with a CSV that can be pasted straight back into the app, code fences
+and all. A backend test imports the prompt's example CSV, so the prompt and
+the importer can't drift apart.
+
+## CSV plans
 
 ```
 date,start_time,end_time,title,category,notes,reminder_minutes,proof_type,is_optional
-2026-11-26,16:15,16:30,Study block,school,Phone away,5,,false
+2026-11-26,16:15,16:30,Study block,school,Phone away,5,checkin,false
 ```
 
-Categories are school, work, gym, health, nutrition, social, life and other.
-Rows before 4am on the following day count toward the night before.
-`reminder_minutes` and `proof_type` are accepted but not used yet.
+- Categories: school, work, career, gym, health, nutrition, rest, social,
+  life, admin, travel, other.
+- `proof_type` of `none` or `optional_photo` means the block can be finished
+  without a photo; anything else asks for one.
+- Blocks whose title starts with "Firefly" are saved to the jar when finished
+  with a photo.
+- Rows before 4am on the following day count toward the night before.
+- `reminder_minutes` is accepted but not used yet.

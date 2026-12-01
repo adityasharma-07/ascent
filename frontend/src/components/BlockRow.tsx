@@ -4,6 +4,9 @@ import type { Block } from "../types/api";
 import { shrinkImage } from "../utils/images";
 import { rangeLabel } from "../utils/time";
 
+// Mirrors the backend rule: these blocks are saved to the jar when finished with a photo.
+const isFireflyTitle = (title: string) => title.trim().toLowerCase().startsWith("firefly");
+
 /** One timeline row. Completing a block that needs a photo opens the camera
  *  (on phones `capture` goes straight to it; on laptops it's a file picker). */
 export function BlockRow({
@@ -66,6 +69,9 @@ export function BlockRow({
         <div className="block-title">
           {block.title}
           {block.is_optional && <span className="tag">if time allows</span>}
+          {done && block.photo_id && isFireflyTitle(block.title) && (
+            <span className="tag">in your jar</span>
+          )}
         </div>
         <div className="muted small">
           <span className="num">{rangeLabel(block.start_min, block.end_min)}</span> ·{" "}
@@ -85,6 +91,11 @@ export function BlockRow({
             <button className="link small" onClick={() => run(() => api.skipBlock(block.id))}>
               {skipped ? "Un-skip" : "Skip"}
             </button>
+            {!block.needs_photo && !skipped && (
+              <button className="link small" onClick={() => fileInput.current?.click()}>
+                Complete with a photo
+              </button>
+            )}
             {block.needs_photo && !skipped && (
               <button
                 className="link small"

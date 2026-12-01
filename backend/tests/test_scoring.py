@@ -50,3 +50,13 @@ def test_water_over_goal_is_capped():
 
 def test_unknown_category_falls_into_life():
     assert ring_for("knitting") == "life"
+
+
+def test_every_block_category_has_a_ring():
+    from typing import get_args
+
+    from app.schemas.blocks import Category
+    from app.scoring.engine import RING_FOR_CATEGORY
+
+    assert set(get_args(Category)) == set(RING_FOR_CATEGORY)
+    assert ring_for("career") == "mind" and ring_for("rest") == "body"
