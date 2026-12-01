@@ -11,6 +11,6 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true, // reachable from a phone on the same Wi-Fi
-    proxy: { "/api": "http://localhost:8000" },
+    proxy: { "/api": "http://localhost:8000", "/mcp": "http://localhost:8000" },
   },
 });
