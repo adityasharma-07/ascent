@@ -3,7 +3,18 @@
 export type BlockState = "planned" | "done" | "skipped";
 
 export type Category =
-  "school" | "work" | "gym" | "health" | "nutrition" | "social" | "life" | "other";
+  | "school"
+  | "work"
+  | "career"
+  | "gym"
+  | "health"
+  | "nutrition"
+  | "rest"
+  | "social"
+  | "life"
+  | "admin"
+  | "travel"
+  | "other";
 
 export interface User {
   id: string;

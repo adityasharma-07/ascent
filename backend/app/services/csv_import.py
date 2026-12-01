@@ -12,9 +12,11 @@ import io
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from app.scoring.engine import RING_FOR_CATEGORY
+
 CUTOFF_MIN = 4 * 60
 DEFAULT_LENGTH_MIN = 30
-CATEGORIES = {"school", "work", "gym", "health", "nutrition", "social", "life", "other"}
+CATEGORIES = set(RING_FOR_CATEGORY)
 TRUE_WORDS = {"true", "yes", "y", "1"}
 FALSE_WORDS = {"false", "no", "n", "0", ""}
 

@@ -16,10 +16,14 @@ RING_FOR_CATEGORY: dict[str, Ring] = {
     "gym": "body",
     "health": "body",
     "nutrition": "body",
+    "rest": "body",
     "school": "mind",
     "work": "mind",
+    "career": "mind",
     "social": "life",
     "life": "life",
+    "admin": "life",
+    "travel": "life",
     "other": "life",
 }
 
