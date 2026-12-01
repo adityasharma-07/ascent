@@ -1,5 +1,14 @@
 // All backend calls go through this module so error handling lives in one place.
-import type { Block, DaySummary, Firefly, ImportResult, NewBlock, User } from "../types/api";
+import type {
+  ApiToken,
+  Block,
+  DaySummary,
+  Firefly,
+  ImportResult,
+  NewApiToken,
+  NewBlock,
+  User,
+} from "../types/api";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
 
@@ -96,6 +105,11 @@ export const api = {
     const query = new URLSearchParams(recent.map((id) => ["recent", id]));
     return request<Firefly | undefined>(`/api/fireflies/jar?${query}`);
   },
+
+  tokens: () => request<ApiToken[]>("/api/tokens"),
+  createToken: (name: string) =>
+    request<NewApiToken>("/api/tokens", { method: "POST", body: json({ name }) }),
+  revokeToken: (id: string) => request<void>(`/api/tokens/${id}`, { method: "DELETE" }),
 
   photoUrl: (photoId: string) => `${API_BASE_URL}/api/photos/${photoId}`,
 };
