@@ -1,3 +1,5 @@
 dist
 node_modules
 package-lock.json
+# The planner prompt is copied to users verbatim.
+public/ascent-planner-prompt.md

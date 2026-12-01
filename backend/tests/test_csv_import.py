@@ -68,3 +68,45 @@ not-a-date,10:00,11:00,Bad date,school,,,,
 def test_header_is_case_and_bom_tolerant():
     result = parse("﻿DATE,Start_Time,end_time,Title\n2026-11-26,09:00,10:00,Run\n")
     assert result.rows[0].title == "Run"
+
+
+def test_plan_pasted_from_an_ai_chat():
+    pasted = f"""Here's your plan for tomorrow:
+
+```csv
+{HEADER}
+2026-11-26,09:00,10:00,Lecture,school,,,,
+2026-11-26,10:15,11:00,Gym,gym,Legs,,,
+```
+
+Let me know if you want to move anything!"""
+    result = parse(pasted)
+    assert [r.title for r in result.rows] == ["Lecture", "Gym"]
+    assert result.warnings == []
+
+
+def test_warning_line_numbers_count_from_the_original_text():
+    pasted = f"""Sure!
+```
+{HEADER}
+
+2026-11-26,ten,11:00,Bad time,school,,,,
+```"""
+    result = parse(pasted)
+    assert [(w.line, w.row_skipped) for w in result.warnings] == [(5, True)]
+
+
+def test_proof_type_marks_photo_optional_rows():
+    result = parse(
+        f"""{HEADER}
+2026-11-26,08:00,08:30,Commute,travel,,,none,false
+2026-11-26,08:30,09:00,Breakfast,nutrition,,,optional_photo,false
+2026-11-26,09:00,10:00,Study,school,,,checkin,false
+2026-11-26,10:00,10:30,Firefly: arcade,social,,,media,true
+2026-11-26,11:00,11:30,Mystery,other,,,selfie,false
+"""
+    )
+    assert [r.photo_optional for r in result.rows] == [True, True, False, False, False]
+    assert [w.message for w in result.warnings] == [
+        "'Mystery': unknown proof_type 'selfie', asking for a photo."
+    ]

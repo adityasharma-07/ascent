@@ -6,7 +6,7 @@ from fastapi import UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Firefly, FireflyPhoto, Photo, User
+from app.models import Block, Firefly, FireflyPhoto, Photo, User
 from app.services import photos
 
 
@@ -39,11 +39,42 @@ async def create_firefly(
     return firefly
 
 
+def is_firefly_block(title: str) -> bool:
+    return title.strip().lower().startswith("firefly")
+
+
+def firefly_title(block_title: str) -> str:
+    """'Firefly — Card shop' -> 'Card shop'."""
+    rest = block_title.strip()[len("firefly") :].lstrip(" -:|\u2014\u2013")
+    return rest or "Firefly"
+
+
+def save_from_block(db: Session, user: User, block: Block) -> Firefly | None:
+    """Put a completed Firefly block into the jar, once, sharing the block's photo."""
+    if not is_firefly_block(block.title) or block.photo_id is None:
+        return None
+    if db.scalar(select(Firefly).where(Firefly.block_id == block.id)) is not None:
+        return None
+    firefly = Firefly(
+        user_id=user.id,
+        day=block.day,
+        title=firefly_title(block.title)[:120],
+        caption=block.notes,
+        block_id=block.id,
+    )
+    firefly.photos.append(FireflyPhoto(photo_id=block.photo_id, sort_index=0))
+    db.add(firefly)
+    return firefly
+
+
 def delete_firefly(db: Session, firefly: Firefly) -> None:
     photo_ids = [link.photo_id for link in firefly.photos]
     db.delete(firefly)
     db.flush()
     for photo_id in photo_ids:
+        # A photo shared with a plan block is still that block's proof.
+        if db.scalar(select(Block.id).where(Block.photo_id == photo_id)) is not None:
+            continue
         photo = db.get(Photo, photo_id)
         if photo is not None:
             photos.delete_photo(db, photo)
