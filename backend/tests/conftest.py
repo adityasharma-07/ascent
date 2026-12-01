@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 import app.models
 from app.core.config import get_settings
+from app.database import session as database
 from app.database.base import Base
 from app.database.session import get_db, make_engine
 from app.main import app
@@ -39,6 +40,12 @@ def _clean_tables() -> Iterator[None]:
     table_names = ", ".join(t.name for t in Base.metadata.sorted_tables)
     with test_engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {table_names} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture(autouse=True)
+def _test_sessions(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Code that opens its own sessions (the MCP tools) gets the test database too.
+    monkeypatch.setattr(database, "SessionLocal", TestingSessionLocal)
 
 
 @pytest.fixture(autouse=True)
