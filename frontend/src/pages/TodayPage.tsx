@@ -3,6 +3,7 @@ import { AddBlockForm } from "../components/AddBlockForm";
 import { BlockRow } from "../components/BlockRow";
 import { PlanWithAI } from "../components/PlanWithAI";
 import { Rings } from "../components/Rings";
+import { WaterBottles } from "../components/WaterBottles";
 import { api } from "../services/api";
 import type { DaySummary } from "../types/api";
 import { nowAndNext } from "../utils/nowNext";
@@ -104,19 +105,12 @@ export function TodayPage() {
                   )}
                 </>
               )}
-              <div className="water">
-                <span>
-                  Water{" "}
-                  <span className="num">
-                    {summary.water_quarters / 4}/{summary.water_goal_quarters / 4}
-                  </span>{" "}
-                  bottles
-                </span>
-                <button onClick={() => water("log")}>+¼</button>
-                <button className="link small" onClick={() => water("undo")}>
-                  undo
-                </button>
-              </div>
+              <WaterBottles
+                quarters={summary.water_quarters}
+                goalQuarters={summary.water_goal_quarters}
+                onAdd={() => water("log")}
+                onUndo={() => water("undo")}
+              />
             </div>
           </section>
 
