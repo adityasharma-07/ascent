@@ -94,3 +94,19 @@ def test_warning_line_numbers_count_from_the_original_text():
 ```"""
     result = parse(pasted)
     assert [(w.line, w.row_skipped) for w in result.warnings] == [(5, True)]
+
+
+def test_proof_type_marks_photo_optional_rows():
+    result = parse(
+        f"""{HEADER}
+2026-11-26,08:00,08:30,Commute,travel,,,none,false
+2026-11-26,08:30,09:00,Breakfast,nutrition,,,optional_photo,false
+2026-11-26,09:00,10:00,Study,school,,,checkin,false
+2026-11-26,10:00,10:30,Firefly: arcade,social,,,media,true
+2026-11-26,11:00,11:30,Mystery,other,,,selfie,false
+"""
+    )
+    assert [r.photo_optional for r in result.rows] == [True, True, False, False, False]
+    assert [w.message for w in result.warnings] == [
+        "'Mystery': unknown proof_type 'selfie', asking for a photo."
+    ]

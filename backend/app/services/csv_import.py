@@ -17,6 +17,10 @@ from app.scoring.engine import RING_FOR_CATEGORY
 CUTOFF_MIN = 4 * 60
 DEFAULT_LENGTH_MIN = 30
 CATEGORIES = set(RING_FOR_CATEGORY)
+# proof_type values from the planner prompt. Only these two mean "no photo
+# needed"; checkin, photo and media keep the app's photo-by-default rule.
+PHOTO_OPTIONAL = {"none", "optional_photo"}
+PROOF_TYPES = PHOTO_OPTIONAL | {"checkin", "photo", "media"}
 TRUE_WORDS = {"true", "yes", "y", "1"}
 FALSE_WORDS = {"false", "no", "n", "0", ""}
 
@@ -31,6 +35,7 @@ class Row:
     category: str
     notes: str | None
     is_optional: bool
+    photo_optional: bool = False
 
 
 @dataclass
@@ -143,6 +148,12 @@ def parse(text: str) -> ParseResult:
             )
             category = "other"
 
+        proof = values.get("proof_type", "").lower()
+        if proof and proof not in PROOF_TYPES:
+            result.warnings.append(
+                Warning(line, f"'{title}': unknown proof_type '{proof}', asking for a photo.")
+            )
+
         optional_text = values.get("is_optional", "").lower()
         if optional_text not in TRUE_WORDS | FALSE_WORDS:
             result.warnings.append(
@@ -161,6 +172,7 @@ def parse(text: str) -> ParseResult:
                 category=category,
                 notes=values.get("notes") or None,
                 is_optional=optional_text in TRUE_WORDS,
+                photo_optional=proof in PHOTO_OPTIONAL,
             )
         )
     result.rows.sort(key=lambda r: (r.day, r.start_min))
