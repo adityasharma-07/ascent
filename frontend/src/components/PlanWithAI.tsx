@@ -14,8 +14,8 @@ export function PlanWithAI({
   const dialog = useRef<HTMLDialogElement>(null);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [pasted, setPasted] = useState("");
   const [status, setStatus] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -35,9 +35,9 @@ export function PlanWithAI({
     }
   }
 
-  async function importPasted() {
+  async function importFile(file: File) {
     setStatus(null);
-    await onImport(new File([pasted], "plan.csv", { type: "text/csv" }));
+    await onImport(file);
     onClose();
   }
 
@@ -63,7 +63,7 @@ export function PlanWithAI({
         <li>Copy the prompt (or download it) and paste it into a new chat.</li>
         <li>Answer its first few questions so it learns your routine and goals.</li>
         <li>Talk through your day. Adjust the plan until it's right, then say "CSV me".</li>
-        <li>Paste the CSV it gives you below, or save it and use Import CSV.</li>
+        <li>Download the CSV file it gives you, then upload it below.</li>
       </ol>
       <div className="row-buttons">
         <button className="primary" onClick={copy} disabled={!prompt}>
@@ -74,12 +74,20 @@ export function PlanWithAI({
         </a>
       </div>
 
-      <textarea
-        className="paste"
-        placeholder="Paste the CSV from your AI here"
-        value={pasted}
-        onChange={(e) => setPasted(e.target.value)}
-        rows={5}
+      <h3>Got your CSV?</h3>
+      <button className="primary upload" onClick={() => fileInput.current?.click()}>
+        Upload the CSV file
+      </button>
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".csv,text/csv,text/plain,.txt"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) importFile(file);
+        }}
       />
       <p className="muted small">
         Blocks titled "Firefly ..." go into your jar when you finish them with a photo.
@@ -87,9 +95,6 @@ export function PlanWithAI({
       {status && <p className="error small">{status}</p>}
       <div className="row-buttons end">
         <button onClick={onClose}>{welcome ? "I'll do it later" : "Close"}</button>
-        <button className="primary" onClick={importPasted} disabled={!pasted.trim()}>
-          Import plan
-        </button>
       </div>
     </dialog>
   );

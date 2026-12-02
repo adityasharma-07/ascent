@@ -513,12 +513,10 @@ a.button {
 .row-buttons.end {
   justify-content: flex-end;
 }
-.paste {
+.upload {
   width: 100%;
-  margin-top: 10px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.8rem;
-  resize: vertical;
+  margin: 4px 0 10px;
+  padding: 12px;
 }
 
 .secret {
