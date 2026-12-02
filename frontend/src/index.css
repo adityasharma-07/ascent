@@ -394,6 +394,7 @@ label.inline {
   gap: 26px 18px;
   margin-top: 8px;
 }
+.firefly video,
 .firefly img {
   width: 100%;
   aspect-ratio: 4 / 5;

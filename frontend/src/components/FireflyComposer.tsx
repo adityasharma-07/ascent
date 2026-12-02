@@ -20,7 +20,10 @@ export function FireflyComposer({ onSaved }: { onSaved: (firefly: Firefly) => vo
     setBusy(true);
     setError(null);
     try {
-      const shrunk = await Promise.all(photos.map(shrinkImage));
+      // Photos are resized; videos go up as recorded.
+      const shrunk = await Promise.all(
+        photos.map((file) => (file.type.startsWith("video/") ? file : shrinkImage(file))),
+      );
       onSaved(await api.createFirefly(day, title, caption, shrunk));
       setTitle("");
       setCaption("");
@@ -50,10 +53,12 @@ export function FireflyComposer({ onSaved }: { onSaved: (firefly: Firefly) => vo
       <div className="composer-row">
         <input type="date" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Day" />
         <label className="file-button">
-          {photos.length ? `${photos.length} photo${photos.length === 1 ? "" : "s"}` : "Add photos"}
+          {photos.length
+            ? `${photos.length} file${photos.length === 1 ? "" : "s"}`
+            : "Add photos or videos"}
           <input
             type="file"
-            accept="image/*"
+            accept="image/*,video/*"
             multiple
             hidden
             onChange={(e) => setPhotos(Array.from(e.target.files ?? []).slice(0, MAX_PHOTOS))}
