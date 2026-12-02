@@ -28,7 +28,8 @@ export function Layout({
         </NavLink>
         <NavLink to="/fireflies">Fireflies</NavLink>
         <NavLink to="/jar">Jar</NavLink>
-        <NavLink to="/connect">Connect AI</NavLink>
+        <NavLink to="/progress">Progress</NavLink>
+        <NavLink to="/connect">AI</NavLink>
       </nav>
       {children}
     </main>

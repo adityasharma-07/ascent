@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.routing import Route
 
-from app.api import auth, blocks, days, fireflies, health, photos, tokens
+from app.api import auth, blocks, days, fireflies, health, photos, progress, tokens
 from app.core.config import get_settings
 from app.core.frontend import mount_frontend
 from app.mcp_server import mcp_endpoint, running
@@ -36,6 +36,7 @@ app.include_router(blocks.router)
 app.include_router(days.router)
 app.include_router(fireflies.router)
 app.include_router(photos.router)
+app.include_router(progress.router)
 app.include_router(tokens.router)
 # Registered before the frontend's catch-all route so /mcp reaches the MCP server.
 app.router.routes.append(Route("/mcp", mcp_endpoint, methods=["GET", "POST", "DELETE"]))

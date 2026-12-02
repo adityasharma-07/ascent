@@ -108,7 +108,8 @@ body {
 }
 .tabs {
   display: flex;
-  gap: 22px;
+  gap: 18px;
+  overflow-x: auto;
   margin: 12px 0 4px;
 }
 .tabs a {
@@ -637,4 +638,48 @@ a.button {
 }
 .reflection textarea {
   resize: vertical;
+}
+
+.progress {
+  padding-top: 14px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.stat-value {
+  font-size: 1.9rem;
+  color: var(--accent);
+}
+.score-chart {
+  width: 100%;
+  height: auto;
+}
+.score-chart rect {
+  fill: var(--mind);
+}
+.score-chart rect.today {
+  fill: var(--accent);
+}
+.score-chart rect.empty {
+  fill: rgba(255, 255, 255, 0.12);
+}
+.chart-label {
+  fill: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+}
+.week {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+.week li {
+  display: grid;
+  grid-template-columns: 54px 1fr 32px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
 }
