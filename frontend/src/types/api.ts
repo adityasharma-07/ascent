@@ -116,3 +116,21 @@ export interface Playback {
   };
   reflection: Reflection | null;
 }
+
+export interface ProgressDay {
+  day: string;
+  score: number;
+  done: number;
+  planned: number;
+  photos: number;
+  water_quarters: number;
+}
+
+export interface Progress {
+  days: ProgressDay[];
+  streak: number;
+  average_7: number | null;
+  average_30: number | null;
+  photos_30: number;
+  water_goal_quarters: number;
+}
