@@ -4,7 +4,12 @@ import type { ApiToken, NewApiToken } from "../types/api";
 import { mcpSetup, type McpClient } from "../utils/mcpSetup";
 
 const CLIENTS: { id: McpClient; label: string; where: string }[] = [
-  { id: "claude-code", label: "Claude Code", where: "Run this in a terminal:" },
+  {
+    id: "claude-code",
+    label: "Claude Code",
+    where:
+      "Run this in a terminal. Without the claude command installed (e.g. the desktop app), start it with npx -y @anthropic-ai/claude-code instead of claude. Then open a new session.",
+  },
   { id: "cursor", label: "Cursor", where: "Add this to ~/.cursor/mcp.json:" },
   {
     id: "claude-desktop",
