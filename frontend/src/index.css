@@ -28,6 +28,23 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.treeline {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: min(28vh, 240px);
+  pointer-events: none;
+  z-index: 0;
+}
+.treeline-far {
+  fill: #12301f;
+  opacity: 0.45;
+}
+.treeline-near {
+  fill: #050f0a;
+  opacity: 0.7;
+}
 .fireflies {
   position: fixed;
   inset: 0;

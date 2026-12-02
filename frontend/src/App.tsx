@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Fireflies } from "./components/Fireflies";
 import { Layout } from "./components/Layout";
+import { Treeline } from "./components/Treeline";
 import { ConnectPage } from "./pages/ConnectPage";
 import { FirefliesPage } from "./pages/FirefliesPage";
 import { JarPage } from "./pages/JarPage";
@@ -28,6 +29,7 @@ export default function App() {
   if (offline) {
     return (
       <>
+        <Treeline />
         <Fireflies />
         <main className="page narrow">
           <h1 className="brand">Ascent</h1>
@@ -40,10 +42,11 @@ export default function App() {
     );
   }
 
-  if (user === undefined) return showBackground ? <Fireflies /> : null;
+  if (user === undefined) return <Treeline />;
 
   return (
     <>
+      <Treeline />
       {showBackground && <Fireflies />}
       <Routes>
         <Route
