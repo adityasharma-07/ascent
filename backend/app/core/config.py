@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     session_days: int = 30
     max_photo_bytes: int = 10 * 1024 * 1024
+    # Supabase's free tier caps a single file at 50 MB.
+    max_video_bytes: int = 45 * 1024 * 1024
 
     # Production serves the built frontend from the API so both share one origin.
     serve_frontend: bool = False
