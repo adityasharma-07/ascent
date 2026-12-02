@@ -71,6 +71,7 @@ export interface Firefly {
   is_favorite: boolean;
   created_at: string;
   photo_ids: string[];
+  media: { id: string; content_type: string }[];
 }
 
 export interface ApiToken {

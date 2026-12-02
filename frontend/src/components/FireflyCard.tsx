@@ -12,20 +12,39 @@ export function FireflyCard({
   onDelete?: (id: string) => void;
 }) {
   const [index, setIndex] = useState(0);
-  const photoCount = firefly.photo_ids.length;
+  const count = firefly.media.length;
+  const current = firefly.media[index];
+  const next = () => setIndex((index + 1) % count);
 
   return (
     <article className="firefly">
-      <img
-        src={api.photoUrl(firefly.photo_ids[index])}
-        alt={firefly.title}
-        onClick={() => setIndex((index + 1) % photoCount)}
-        title={photoCount > 1 ? "Next photo" : undefined}
-      />
+      {current.content_type.startsWith("video/") ? (
+        <video
+          key={current.id}
+          src={api.photoUrl(current.id)}
+          controls
+          playsInline
+          preload="metadata"
+        />
+      ) : (
+        <img
+          src={api.photoUrl(current.id)}
+          alt={firefly.title}
+          onClick={next}
+          title={count > 1 ? "Next" : undefined}
+        />
+      )}
       <h3>{firefly.title}</h3>
       <div className="muted small num">
         {firefly.day}
-        {photoCount > 1 && ` · photo ${index + 1}/${photoCount}`}
+        {count > 1 && (
+          <>
+            {` · ${index + 1}/${count} `}
+            <button className="link small" onClick={next}>
+              next
+            </button>
+          </>
+        )}
       </div>
       {firefly.caption && <p className="caption">{firefly.caption}</p>}
       <div className="row-actions">

@@ -7,20 +7,28 @@ from app.core.config import get_settings
 from app.models import Photo, User
 from app.services.storage import get_storage
 
-ALLOWED_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+VIDEO_TYPES = {"video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm"}
 
 
-async def save_upload(db: Session, user: User, upload: UploadFile) -> Photo:
-    """Store an uploaded image under <user_id>/ and record it."""
+async def save_upload(
+    db: Session, user: User, upload: UploadFile, allow_video: bool = False
+) -> Photo:
+    """Store an uploaded image (or video, where allowed) under <user_id>/ and record it."""
     settings = get_settings()
-    extension = ALLOWED_TYPES.get(upload.content_type or "")
-    if extension is None:
+    content_type = upload.content_type or ""
+    if content_type in IMAGE_TYPES:
+        extension, limit = IMAGE_TYPES[content_type], settings.max_photo_bytes
+    elif allow_video and content_type in VIDEO_TYPES:
+        extension, limit = VIDEO_TYPES[content_type], settings.max_video_bytes
+    else:
+        allowed = "JPEG, PNG, WebP, MP4, MOV or WebM" if allow_video else "JPEG, PNG or WebP"
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, f"Files must be {allowed}")
+    data = await upload.read(limit + 1)
+    if len(data) > limit:
         raise HTTPException(
-            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Photos must be JPEG, PNG or WebP"
+            status.HTTP_413_CONTENT_TOO_LARGE, f"File is too large ({limit // 2**20} MB max)"
         )
-    data = await upload.read(settings.max_photo_bytes + 1)
-    if len(data) > settings.max_photo_bytes:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Photo is too large (10 MB max)")
 
     photo_id = uuid.uuid4()
     key = f"{user.id}/{photo_id}{extension}"
