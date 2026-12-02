@@ -72,8 +72,9 @@ One Docker container serves the API and the built frontend. See
 Ascent ships a planning prompt (`frontend/public/ascent-planner-prompt.md`)
 that users copy or download from the Plan with AI panel and paste into any AI
 assistant. The assistant asks about their routine, helps plan the day, and
-replies with a CSV that can be pasted straight back into the app, code fences
-and all. A backend test imports the prompt's example CSV, so the prompt and
+gives back a CSV file that is uploaded in the same panel. The importer also
+copes with a CSV pasted from a chat, code fences and all, so a file saved
+that way still imports. A backend test imports the prompt's example CSV, so the prompt and
 the importer can't drift apart.
 
 ## MCP server
