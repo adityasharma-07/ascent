@@ -7,6 +7,7 @@ import { ConnectPage } from "./pages/ConnectPage";
 import { FirefliesPage } from "./pages/FirefliesPage";
 import { JarPage } from "./pages/JarPage";
 import { LoginPage } from "./pages/LoginPage";
+import { ProgressPage } from "./pages/ProgressPage";
 import { TodayPage } from "./pages/TodayPage";
 import { api, ApiError } from "./services/api";
 import type { User } from "./types/api";
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="/" element={<TodayPage />} />
             <Route path="/fireflies" element={<FirefliesPage />} />
             <Route path="/jar" element={<JarPage />} />
+            <Route path="/progress" element={<ProgressPage />} />
             <Route path="/connect" element={<ConnectPage />} />
           </Route>
         ) : (
