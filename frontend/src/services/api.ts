@@ -100,7 +100,9 @@ export const api = {
     form.append("day", day);
     form.append("title", title);
     if (caption) form.append("caption", caption);
-    photos.forEach((photo) => form.append("photos", photo, "photo.jpg"));
+    photos.forEach((file) =>
+      form.append("photos", file, file.type.startsWith("video/") ? "clip" : "photo.jpg"),
+    );
     return request<Firefly>("/api/fireflies", { method: "POST", body: form });
   },
   updateFirefly: (

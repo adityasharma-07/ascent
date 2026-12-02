@@ -5,6 +5,7 @@ from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Tex
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
+from app.models.photo import Photo
 
 
 class Firefly(Base):
@@ -41,3 +42,5 @@ class FireflyPhoto(Base):
         ForeignKey("photos.id", ondelete="CASCADE"), primary_key=True
     )
     sort_index: Mapped[int] = mapped_column(Integer)
+
+    photo: Mapped["Photo"] = relationship(lazy="selectin")

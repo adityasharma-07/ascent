@@ -34,7 +34,7 @@ async def create_firefly(
     db.add(firefly)
     db.flush()
     for index, upload in enumerate(uploads):
-        photo = await photos.save_upload(db, user, upload)
+        photo = await photos.save_upload(db, user, upload, allow_video=True)
         firefly.photos.append(FireflyPhoto(photo_id=photo.id, sort_index=index))
     return firefly
 
