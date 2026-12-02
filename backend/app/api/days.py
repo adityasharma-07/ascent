@@ -7,7 +7,9 @@ from app.api.deps import current_user
 from app.database.session import get_db
 from app.models import User, WaterLog
 from app.schemas.blocks import BlockOut, DaySummary, Rings
+from app.schemas.days import Playback, ReflectionIn, ReflectionOut
 from app.services import blocks as svc
+from app.services import days as days_svc
 
 router = APIRouter(prefix="/api/days", tags=["days"])
 
@@ -49,3 +51,30 @@ def undo_water(
     svc.undo_water(db, user, day)
     db.commit()
     return _summary(db, user, day)
+
+
+@router.get("/{day}/playback", response_model=Playback)
+def get_playback(
+    day: date, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> Playback:
+    return days_svc.playback(db, user, day)
+
+
+@router.get("/{day}/reflection", response_model=ReflectionOut | None)
+def get_reflection(
+    day: date, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> ReflectionOut | None:
+    reflection = days_svc.get_reflection(db, user, day)
+    return ReflectionOut.model_validate(reflection) if reflection else None
+
+
+@router.put("/{day}/reflection", response_model=ReflectionOut)
+def save_reflection(
+    day: date,
+    body: ReflectionIn,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> ReflectionOut:
+    reflection = days_svc.save_reflection(db, user, day, body)
+    db.commit()
+    return ReflectionOut.model_validate(reflection)
