@@ -84,3 +84,35 @@ export interface ApiToken {
 export interface NewApiToken extends ApiToken {
   token: string;
 }
+
+export interface Reflection {
+  day?: string;
+  mood: number | null;
+  energy: number | null;
+  best_part: string | null;
+  hardest: string | null;
+  tomorrow: string | null;
+}
+
+export interface PlaybackItem {
+  kind: "block" | "firefly";
+  title: string;
+  caption: string | null;
+  start_min: number | null;
+  media_id: string;
+  content_type: string;
+}
+
+export interface Playback {
+  day: string;
+  items: PlaybackItem[];
+  summary: {
+    score: number;
+    rings: { body: number; mind: number; life: number };
+    done: number;
+    planned: number;
+    water_quarters: number;
+    water_goal_quarters: number;
+  };
+  reflection: Reflection | null;
+}

@@ -44,3 +44,25 @@ export function parseClock(value: string): number | null {
   const m = Number(match[2]);
   return h < 24 && m < 60 ? h * 60 + m : null;
 }
+
+/** "HH:MM" for a time input; minutes past midnight wrap around. */
+export function toClockInput(minutes: number): string {
+  const m = ((minutes % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** Block minutes from two time inputs, using the same rules as the importer:
+ *  before 4am belongs to the night before, and an end before the start
+ *  crosses midnight. */
+export function blockMinutes(
+  start: string,
+  end: string,
+): { start_min: number; end_min: number } | null {
+  let s = parseClock(start);
+  let e = parseClock(end);
+  if (s === null || e === null) return null;
+  if (s < 240) s += 1440;
+  if (s >= 1440) e += 1440;
+  if (e <= s) e += 1440;
+  return { start_min: s, end_min: e };
+}

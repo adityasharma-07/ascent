@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddBlockForm } from "../components/AddBlockForm";
 import { BlockRow } from "../components/BlockRow";
+import { DayPlayback } from "../components/DayPlayback";
 import { PlanWithAI } from "../components/PlanWithAI";
 import { Rings } from "../components/Rings";
 import { WaterBottles } from "../components/WaterBottles";
@@ -17,6 +18,7 @@ export function TodayPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const csvInput = useRef<HTMLInputElement>(null);
+  const [playing, setPlaying] = useState(false);
   // First visit on this device opens the welcome; afterwards the toolbar button does.
   const [planner, setPlanner] = useState<"welcome" | "plan" | null>(() =>
     localStorage.getItem(WELCOMED_KEY) ? null : "welcome",
@@ -118,6 +120,7 @@ export function TodayPage() {
             <button className="primary" onClick={() => setPlanner("plan")}>
               Plan with AI
             </button>
+            <button onClick={() => setPlaying(true)}>Play back the day</button>
             <button onClick={() => csvInput.current?.click()}>Import CSV</button>
             <input
               ref={csvInput}
@@ -132,6 +135,8 @@ export function TodayPage() {
             />
             {notice && <span className="muted small">{notice}</span>}
           </div>
+
+          {playing && <DayPlayback day={day} onClose={() => setPlaying(false)} />}
 
           {planner && (
             <PlanWithAI
