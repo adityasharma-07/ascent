@@ -11,7 +11,7 @@
 6. A nightly recap of the day's photos.
 7. "Plan my day": describe the day in words and an LLM creates the blocks.
 
-Out of scope for now: health data, video, anything social.
+Out of scope for now: health data and anything social.
 
 ## Decisions
 
