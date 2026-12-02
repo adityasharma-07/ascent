@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { api } from "../services/api";
+import { CameraCapture } from "./CameraCapture";
 import { EditBlockForm } from "./EditBlockForm";
 import type { Block } from "../types/api";
 import { shrinkImage } from "../utils/images";
@@ -23,6 +24,7 @@ export function BlockRow({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [camera, setCamera] = useState(false);
   const done = block.state === "done";
   const skipped = block.state === "skipped";
 
@@ -41,7 +43,7 @@ export function BlockRow({
 
   function complete() {
     if (done) return run(() => api.uncompleteBlock(block.id));
-    if (block.needs_photo) return fileInput.current?.click();
+    if (block.needs_photo) return setCamera(true);
     return run(() => api.completeBlock(block.id));
   }
 
@@ -55,11 +57,23 @@ export function BlockRow({
       >
         {done ? "done" : block.needs_photo ? "photo" : "do"}
       </button>
+      {camera && (
+        <CameraCapture
+          onCancel={() => setCamera(false)}
+          onPickFile={() => {
+            setCamera(false);
+            fileInput.current?.click();
+          }}
+          onCapture={(photo) => {
+            setCamera(false);
+            run(() => api.completeBlock(block.id, photo));
+          }}
+        />
+      )}
       <input
         ref={fileInput}
         type="file"
         accept="image/*"
-        capture="environment"
         hidden
         onChange={(e) => {
           const photo = e.target.files?.[0];
