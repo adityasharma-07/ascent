@@ -7,6 +7,8 @@ import type {
   ImportResult,
   NewApiToken,
   NewBlock,
+  Playback,
+  Reflection,
   User,
 } from "../types/api";
 
@@ -65,6 +67,10 @@ export const api = {
   logWater: (day: string) => request<DaySummary>(`/api/days/${day}/water`, { method: "POST" }),
   undoWater: (day: string) =>
     request<DaySummary>(`/api/days/${day}/water/last`, { method: "DELETE" }),
+
+  playback: (day: string) => request<Playback>(`/api/days/${day}/playback`),
+  saveReflection: (day: string, reflection: Reflection) =>
+    request<Reflection>(`/api/days/${day}/reflection`, { method: "PUT", body: json(reflection) }),
 
   createBlock: (block: NewBlock) =>
     request<Block>("/api/blocks", { method: "POST", body: json(block) }),
