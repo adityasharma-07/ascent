@@ -7,18 +7,38 @@ import { FirefliesPage } from "./pages/FirefliesPage";
 import { JarPage } from "./pages/JarPage";
 import { LoginPage } from "./pages/LoginPage";
 import { TodayPage } from "./pages/TodayPage";
-import { api } from "./services/api";
+import { api, ApiError } from "./services/api";
 import type { User } from "./types/api";
 
 export default function App() {
   // undefined = still checking the session cookie; null = logged out.
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [offline, setOffline] = useState(false);
   // The jar's own fireflies are the point of that page; background ones would blur into them.
   const showBackground = useLocation().pathname !== "/jar";
 
   useEffect(() => {
-    api.me().then(setUser, () => setUser(null));
+    api.me().then(setUser, (e) => {
+      // No response at all means no connection, which isn't the same as logged out.
+      if (e instanceof ApiError && e.status === 0) setOffline(true);
+      else setUser(null);
+    });
   }, []);
+
+  if (offline) {
+    return (
+      <>
+        <Fireflies />
+        <main className="page narrow">
+          <h1 className="brand">Ascent</h1>
+          <p className="muted">You're offline. Ascent needs a connection to load your plan.</p>
+          <button className="primary" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+        </main>
+      </>
+    );
+  }
 
   if (user === undefined) return showBackground ? <Fireflies /> : null;
 

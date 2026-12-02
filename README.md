@@ -48,6 +48,12 @@ npm run dev
 Open http://localhost:5173. To try it on a phone, use your computer's local IP
 address instead of localhost while on the same Wi-Fi.
 
+In production the app is an installable PWA: Add to Home Screen on iPhone, or
+Install app in Chrome on Android. A service worker (`frontend/public/sw.js`,
+registered only in production builds) caches the app's own files so it opens
+instantly and shows an offline screen without a connection. API calls and
+photos always go to the network.
+
 ## Tests
 
 ```bash
