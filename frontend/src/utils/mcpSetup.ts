@@ -6,7 +6,8 @@ export function mcpSetup(client: McpClient, url: string, token: string): string 
   const header = `Authorization: Bearer ${token}`;
   switch (client) {
     case "claude-code":
-      return `claude mcp add --transport http ascent ${url} --header "${header}"`;
+      // User scope so it's available in every project, not just the current folder.
+      return `claude mcp add --scope user --transport http ascent ${url} --header "${header}"`;
     case "cursor":
       return JSON.stringify(
         { mcpServers: { ascent: { url, headers: { Authorization: `Bearer ${token}` } } } },
