@@ -537,3 +537,12 @@ a.button {
   padding: 10px 0;
   border-bottom: 1px solid var(--rule);
 }
+
+.edit-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.edit-block textarea {
+  resize: vertical;
+}
