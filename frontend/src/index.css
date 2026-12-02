@@ -82,16 +82,19 @@ body {
   }
 }
 
+/* Installed on an iPhone, the app draws under the status bar and home
+   indicator (viewport-fit=cover), so the safe-area insets are added back. */
 .page {
   position: relative;
   z-index: 1;
   max-width: 680px;
   margin: 0 auto;
-  padding: 28px 18px 80px;
+  padding: calc(env(safe-area-inset-top) + 20px) max(18px, env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 80px) max(18px, env(safe-area-inset-left));
 }
 .page.narrow {
   max-width: 380px;
-  padding-top: 14vh;
+  padding-top: calc(env(safe-area-inset-top) + 14vh);
 }
 .brand {
   font-weight: 800;
@@ -273,11 +276,15 @@ button.link.danger {
 }
 
 .toolbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin: 4px 0 10px;
-  flex-wrap: wrap;
+}
+.toolbar > span {
+  grid-column: 1 / -1;
 }
 .add-block {
   display: flex;
@@ -288,6 +295,24 @@ button.link.danger {
 }
 .add-block input:first-child {
   flex: 1 1 180px;
+}
+
+/* Phones: full-width rows instead of controls wrapping wherever they fit. */
+@media (max-width: 560px) {
+  .toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .toolbar .primary {
+    grid-column: 1 / -1;
+  }
+  .add-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .add-block input:first-child,
+  .add-block .error {
+    grid-column: 1 / -1;
+  }
 }
 
 .timeline {
