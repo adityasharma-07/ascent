@@ -1,7 +1,9 @@
 // Caches the app's own files so it opens instantly and without a connection.
 // API calls, photos and the MCP endpoint always go to the network: a stale
 // plan would be worse than an offline message.
-const CACHE = "ascent-v1";
+// Bump when a cached file keeps its name but changes (the icons): activate
+// then deletes the old cache, so phones fetch the new files.
+const CACHE = "ascent-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon.svg"];
 
 self.addEventListener("install", (event) => {
