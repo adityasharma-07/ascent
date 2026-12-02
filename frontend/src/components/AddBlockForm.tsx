@@ -1,22 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../services/api";
 import type { Category } from "../types/api";
+import { CATEGORIES } from "../utils/categories";
 import { parseClock } from "../utils/time";
-
-const CATEGORIES: Category[] = [
-  "school",
-  "work",
-  "career",
-  "gym",
-  "health",
-  "nutrition",
-  "rest",
-  "social",
-  "life",
-  "admin",
-  "travel",
-  "other",
-];
 
 export function AddBlockForm({ day, onAdded }: { day: string; onAdded: () => void }) {
   const [title, setTitle] = useState("");
