@@ -6,7 +6,7 @@ const URL = "https://ascent.example.com/mcp";
 describe("mcpSetup", () => {
   it("builds the Claude Code command", () => {
     expect(mcpSetup("claude-code", URL, "asc_x")).toBe(
-      'claude mcp add --transport http ascent https://ascent.example.com/mcp --header "Authorization: Bearer asc_x"',
+      'claude mcp add --scope user --transport http ascent https://ascent.example.com/mcp --header "Authorization: Bearer asc_x"',
     );
   });
 
