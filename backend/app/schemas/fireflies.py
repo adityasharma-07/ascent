@@ -12,6 +12,11 @@ class FireflyUpdate(BaseModel):
     is_favorite: bool | None = None
 
 
+class MediaOut(BaseModel):
+    id: uuid.UUID
+    content_type: str
+
+
 class FireflyOut(BaseModel):
     id: uuid.UUID
     day: date
@@ -20,6 +25,7 @@ class FireflyOut(BaseModel):
     is_favorite: bool
     created_at: datetime
     photo_ids: list[uuid.UUID]
+    media: list[MediaOut]
 
     @classmethod
     def of(cls, firefly: Firefly) -> "FireflyOut":
@@ -31,4 +37,8 @@ class FireflyOut(BaseModel):
             is_favorite=firefly.is_favorite,
             created_at=firefly.created_at,
             photo_ids=[link.photo_id for link in firefly.photos],
+            media=[
+                MediaOut(id=link.photo_id, content_type=link.photo.content_type)
+                for link in firefly.photos
+            ],
         )
