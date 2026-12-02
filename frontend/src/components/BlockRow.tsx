@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { api } from "../services/api";
+import { EditBlockForm } from "./EditBlockForm";
 import type { Block } from "../types/api";
 import { shrinkImage } from "../utils/images";
 import { rangeLabel } from "../utils/time";
@@ -21,6 +22,7 @@ export function BlockRow({
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const done = block.state === "done";
   const skipped = block.state === "skipped";
 
@@ -65,55 +67,71 @@ export function BlockRow({
           if (photo) run(async () => api.completeBlock(block.id, await shrinkImage(photo)));
         }}
       />
-      <div className="block-body">
-        <div className="block-title">
-          {block.title}
-          {block.is_optional && <span className="tag">if time allows</span>}
-          {done && block.photo_id && isFireflyTitle(block.title) && (
-            <span className="tag">in your jar</span>
+      {editing ? (
+        <div className="block-body">
+          <EditBlockForm
+            block={block}
+            onCancel={() => setEditing(false)}
+            onSaved={() => {
+              setEditing(false);
+              onChange();
+            }}
+          />
+        </div>
+      ) : (
+        <div className="block-body">
+          <div className="block-title">
+            {block.title}
+            {block.is_optional && <span className="tag">if time allows</span>}
+            {done && block.photo_id && isFireflyTitle(block.title) && (
+              <span className="tag">in your jar</span>
+            )}
+          </div>
+          <div className="muted small">
+            <span className="num">{rangeLabel(block.start_min, block.end_min)}</span> ·{" "}
+            {block.category}
+          </div>
+          {block.notes && <div className="muted small notes">{block.notes}</div>}
+          {block.photo_id && (
+            <img
+              className="proof"
+              src={api.photoUrl(block.photo_id)}
+              alt={`Proof for ${block.title}`}
+            />
+          )}
+          {error && <p className="error small">{error}</p>}
+          {!done && (
+            <div className="row-actions">
+              <button className="link small" onClick={() => run(() => api.skipBlock(block.id))}>
+                {skipped ? "Un-skip" : "Skip"}
+              </button>
+              {!block.needs_photo && !skipped && (
+                <button className="link small" onClick={() => fileInput.current?.click()}>
+                  Complete with a photo
+                </button>
+              )}
+              {block.needs_photo && !skipped && (
+                <button
+                  className="link small"
+                  onClick={() => run(() => api.updateBlock(block.id, { needs_photo: false }))}
+                  title="Remembered for this task on future days"
+                >
+                  No photo for this task
+                </button>
+              )}
+              <button className="link small" onClick={() => setEditing(true)}>
+                Edit
+              </button>
+              <button
+                className="link small danger"
+                onClick={() => run(() => api.deleteBlock(block.id))}
+              >
+                Delete
+              </button>
+            </div>
           )}
         </div>
-        <div className="muted small">
-          <span className="num">{rangeLabel(block.start_min, block.end_min)}</span> ·{" "}
-          {block.category}
-        </div>
-        {block.notes && <div className="muted small notes">{block.notes}</div>}
-        {block.photo_id && (
-          <img
-            className="proof"
-            src={api.photoUrl(block.photo_id)}
-            alt={`Proof for ${block.title}`}
-          />
-        )}
-        {error && <p className="error small">{error}</p>}
-        {!done && (
-          <div className="row-actions">
-            <button className="link small" onClick={() => run(() => api.skipBlock(block.id))}>
-              {skipped ? "Un-skip" : "Skip"}
-            </button>
-            {!block.needs_photo && !skipped && (
-              <button className="link small" onClick={() => fileInput.current?.click()}>
-                Complete with a photo
-              </button>
-            )}
-            {block.needs_photo && !skipped && (
-              <button
-                className="link small"
-                onClick={() => run(() => api.updateBlock(block.id, { needs_photo: false }))}
-                title="Remembered for this task on future days"
-              >
-                No photo for this task
-              </button>
-            )}
-            <button
-              className="link small danger"
-              onClick={() => run(() => api.deleteBlock(block.id))}
-            >
-              Delete
-            </button>
-          </div>
-        )}
-      </div>
+      )}
     </li>
   );
 }
