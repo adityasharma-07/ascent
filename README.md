@@ -71,27 +71,11 @@ The app installs from the browser as a PWA: Add to Home Screen in Safari, or Ins
                                    (local disk or S3 bucket)
 ```
 
-One container serves the React app, the API and `/mcp` from a single origin. The session cookie is `SameSite=Lax`, which browsers do not send on cross-site requests, and Safari also blocks third-party cookies, so a frontend and an API on different sites could not keep a login. Serving everything from one origin avoids the problem, and the same container needs no CORS configuration in production. The Dockerfile builds the React app in a Node stage, then runs `alembic upgrade head` and uvicorn in a Python stage.
+The React app, the API and the assistant connection all run in one container, so the site and its login live on a single address. That keeps sign-in working in Safari and means there is nothing extra to configure when it is deployed.
 
-The boundaries inside the backend:
-
-- Routes and MCP tools do their lookups through `backend/app/services`, and every query there filters by the signed-in user. The ownership check exists once, so both entry points inherit it.
-- `backend/app/scoring` takes plain data and imports nothing from the database or the web layer, so the scoring rules are tested on their own.
-- Photos go through a small storage interface with two implementations, local disk and S3-compatible storage, chosen by `STORAGE_BACKEND`. Changing provider is a configuration change.
-- Photos are read through the API rather than public bucket URLs, so ownership is checked on every read.
+Inside the backend, everything goes through one shared layer that only ever reads the signed-in user's own data, whether the request comes from the website or from an assistant. Scoring is separate and has no database code, so it can be tested alone. Photos are stored on local disk or in an S3-compatible bucket, chosen by a setting, and are only served to their owner.
 
 More detail is in [docs/design.md](docs/design.md), and the Render and Supabase setup is in [docs/deploy.md](docs/deploy.md).
-
-## Security
-
-- Passwords are stored as argon2 hashes.
-- Logging in creates a random token in an HttpOnly cookie, `Secure` in production. The server stores only its SHA-256 hash and an expiry (30 days), so a copy of the database does not contain working sessions, and logging out deletes the row.
-- Every query is scoped to the signed-in user. Asking for another user's block, firefly, photo or token returns 404, the same as a missing one.
-- Photos are served only through the API, after the ownership check. Uploads are checked for type (JPEG, PNG or WebP, up to 10 MB; MP4, MOV or WebM up to 45 MB for fireflies).
-- Login gives the same error for an unknown email and a wrong password.
-- Access tokens for MCP are `asc_` plus 32 random bytes, shown once. Only a SHA-256 hash is stored, with a short prefix for display, and revoking a token deletes it.
-
-Not done yet: there is no rate limiting on login attempts, and access tokens do not expire and have no scopes, so a token can use all 11 MCP tools until it is revoked.
 
 ## Using Ascent with an AI assistant
 
@@ -246,11 +230,3 @@ npm run build
 Vitest covers the time helpers, image scaling, the water bottles and the generated MCP setup.
 
 GitHub Actions runs three jobs on every pull request and push to main. The backend job runs lint, the format check, the migration check and pytest on Python 3.12 and 3.13 against a Postgres 17 service. The frontend job runs the format check, type check, tests and build on Node 24. The Docker job builds the image, starts it, and checks that it serves the app and the API.
-
-## Roadmap
-
-- Rate limiting on login
-- Token expiry and read-only scopes for MCP
-- OAuth for MCP, so web-based assistants can connect
-- Reminders when a block starts
-- Usage analytics
