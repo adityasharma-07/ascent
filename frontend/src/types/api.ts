@@ -135,3 +135,18 @@ export interface Progress {
   photos_30: number;
   water_goal_quarters: number;
 }
+
+export interface Settings {
+  bottles: number;
+  timezone: string;
+  wake_min: number;
+  bed_min: number;
+  block_reminders: boolean;
+  water_reminders: boolean;
+  planning_reminder: boolean;
+  planning_min: number;
+  lead_min: number;
+  ambient_fireflies: boolean;
+  rough_day_offer: boolean;
+  vacation_until: string | null;
+}

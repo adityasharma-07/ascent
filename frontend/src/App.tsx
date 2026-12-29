@@ -11,11 +11,12 @@ import { ProgressPage } from "./pages/ProgressPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TodayPage } from "./pages/TodayPage";
 import { api, ApiError } from "./services/api";
-import type { User } from "./types/api";
+import type { Settings, User } from "./types/api";
 
 export default function App() {
   // undefined = still checking the session cookie; null = logged out.
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [settings, setSettings] = useState<Settings | null>(null);
   const [offline, setOffline] = useState(false);
   // The jar's own fireflies are the point of that page; background ones would blur into them.
   const showBackground = useLocation().pathname !== "/jar";
@@ -27,6 +28,23 @@ export default function App() {
       else setUser(null);
     });
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    api.settings().then(
+      (s) => {
+        // Reminders are timed on the server, so it needs to know where this phone is.
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        setSettings(s);
+        if (timezone && timezone !== s.timezone) {
+          const next = { ...s, timezone };
+          setSettings(next);
+          api.saveSettings(next).catch(() => undefined);
+        }
+      },
+      () => undefined,
+    );
+  }, [user]);
 
   if (offline) {
     return (
@@ -49,7 +67,7 @@ export default function App() {
   return (
     <>
       <Forest />
-      {showBackground && <Fireflies />}
+      {showBackground && settings?.ambient_fireflies !== false && <Fireflies />}
       <Routes>
         <Route
           path="/login"
@@ -73,6 +91,8 @@ export default function App() {
               element={
                 <SettingsPage
                   user={user}
+                  settings={settings}
+                  onSettings={setSettings}
                   onLogout={() => api.logout().finally(() => setUser(null))}
                 />
               }

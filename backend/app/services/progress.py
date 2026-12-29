@@ -8,13 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.models import Block, BlockState, User, WaterLog
 from app.schemas.progress import Progress, ProgressDay
-from app.services.blocks import WATER_GOAL_QUARTERS, day_score
+from app.services import settings as settings_svc
+from app.services.blocks import day_score
 
 DAYS = 30
 
 
 def progress(db: Session, user: User, end: date) -> Progress:
     start = end - timedelta(days=DAYS - 1)
+    goal = settings_svc.water_goal_quarters(db, user)
     by_day: dict[date, list[Block]] = defaultdict(list)
     for block in db.scalars(
         select(Block).where(Block.user_id == user.id, Block.day.between(start, end))
@@ -35,7 +37,7 @@ def progress(db: Session, user: User, end: date) -> Progress:
         days.append(
             ProgressDay(
                 day=d,
-                score=day_score(blocks, water.get(d, 0)).score,
+                score=day_score(blocks, water.get(d, 0), goal).score,
                 done=sum(b.state == BlockState.done for b in blocks),
                 planned=sum(b.state != BlockState.skipped for b in blocks),
                 photos=sum(b.state == BlockState.done and b.photo_id is not None for b in blocks),
@@ -49,7 +51,7 @@ def progress(db: Session, user: User, end: date) -> Progress:
         average_7=average([d for d in days[-7:] if d.planned]),
         average_30=average([d for d in days if d.planned]),
         photos_30=sum(d.photos for d in days),
-        water_goal_quarters=WATER_GOAL_QUARTERS,
+        water_goal_quarters=goal,
     )
 
 

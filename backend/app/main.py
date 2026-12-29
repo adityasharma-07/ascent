@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -5,10 +6,24 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.routing import Route
 
-from app.api import auth, blocks, days, fireflies, health, photos, progress, tokens
+from app.api import (
+    auth,
+    blocks,
+    days,
+    fireflies,
+    health,
+    photos,
+    progress,
+    push,
+    tokens,
+)
+from app.api import (
+    settings as settings_api,
+)
 from app.core.config import get_settings
 from app.core.frontend import mount_frontend
 from app.mcp_server import mcp_endpoint, running
+from app.services import reminders
 
 settings = get_settings()
 
@@ -16,8 +31,13 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # The MCP app is mounted inside FastAPI, so its lifespan doesn't run on its own.
-    async with running():
-        yield
+    task = asyncio.create_task(reminders.loop()) if settings.reminders_enabled else None
+    try:
+        async with running():
+            yield
+    finally:
+        if task is not None:
+            task.cancel()
 
 
 app = FastAPI(title="Ascent API", version="0.1.0", lifespan=lifespan)
@@ -37,6 +57,8 @@ app.include_router(days.router)
 app.include_router(fireflies.router)
 app.include_router(photos.router)
 app.include_router(progress.router)
+app.include_router(push.router)
+app.include_router(settings_api.router)
 app.include_router(tokens.router)
 # Registered before the frontend's catch-all route so /mcp reaches the MCP server.
 app.router.routes.append(Route("/mcp", mcp_endpoint, methods=["GET", "POST", "DELETE"]))

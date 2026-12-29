@@ -43,6 +43,11 @@ def _clean_tables() -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def _no_reminder_loop(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(get_settings(), "reminders_enabled", False)
+
+
+@pytest.fixture(autouse=True)
 def _test_sessions(monkeypatch: pytest.MonkeyPatch) -> None:
     # Code that opens its own sessions (the MCP tools) gets the test database too.
     monkeypatch.setattr(database, "SessionLocal", TestingSessionLocal)
