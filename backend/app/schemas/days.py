@@ -11,6 +11,8 @@ class ReflectionIn(BaseModel):
     energy: int | None = Field(default=None, ge=1, le=5)
     best_part: str | None = Field(default=None, max_length=1000)
     hardest: str | None = Field(default=None, max_length=1000)
+    did: str | None = Field(default=None, max_length=1000)
+    learned: str | None = Field(default=None, max_length=1000)
     tomorrow: str | None = Field(default=None, max_length=1000)
 
 

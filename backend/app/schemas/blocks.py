@@ -81,6 +81,7 @@ class DaySummary(BaseModel):
     rings: Rings
     water_quarters: int
     water_goal_quarters: int
+    recovered: bool = False
     blocks: list[BlockOut]
 
 
