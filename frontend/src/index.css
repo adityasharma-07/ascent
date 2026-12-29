@@ -1080,3 +1080,84 @@ input[type="checkbox"][role="switch"]:checked::after {
   transform: translateX(18px);
   background: #07201a;
 }
+
+.card-title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.recovered {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--accent);
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+}
+.step.checked {
+  border-color: var(--mind);
+  background: rgba(124, 201, 189, 0.1);
+}
+.step-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 50%;
+  color: var(--mind);
+}
+.step-detail {
+  display: block;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 1.3rem;
+}
+.stepper button {
+  width: 48px;
+  height: 48px;
+  font-size: 1.4rem;
+  border-radius: 50%;
+}
+.timer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-color: rgba(124, 201, 189, 0.5);
+}
+.timer.ended {
+  border-color: var(--accent);
+}
+.timer-clock {
+  font-size: 1.7rem;
+}
+.capture-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+.capture-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.plan-head .row-buttons {
+  margin: 0;
+}
+.reflection label {
+  gap: 4px;
+}

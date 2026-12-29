@@ -2,7 +2,15 @@ import { useState, type FormEvent } from "react";
 import { api } from "../services/api";
 import type { Reflection } from "../types/api";
 
-const EMPTY: Reflection = { mood: null, energy: null, best_part: "", hardest: "", tomorrow: "" };
+const EMPTY: Reflection = {
+  mood: null,
+  energy: null,
+  best_part: "",
+  hardest: "",
+  did: "",
+  learned: "",
+  tomorrow: "",
+};
 
 function Scale({
   label,
@@ -11,7 +19,7 @@ function Scale({
 }: {
   label: string;
   value: number | null;
-  onChange: (value: number) => void;
+  onChange: (value: number | null) => void;
 }) {
   return (
     <div className="scale">
@@ -22,7 +30,7 @@ function Scale({
             type="button"
             key={n}
             className={n === value ? "chosen" : ""}
-            onClick={() => onChange(n)}
+            onClick={() => onChange(n === value ? null : n)}
             aria-label={`${label} ${n} of 5`}
           >
             {n}
@@ -33,7 +41,15 @@ function Scale({
   );
 }
 
-export function ReflectionForm({ day, saved }: { day: string; saved: Reflection | null }) {
+export function ReflectionForm({
+  day,
+  saved,
+  onSaved,
+}: {
+  day: string;
+  saved: Reflection | null;
+  onSaved?: () => void;
+}) {
   const [values, setValues] = useState<Reflection>(saved ?? EMPTY);
   const [status, setStatus] = useState<string | null>(saved ? "Saved" : null);
   const set = (changes: Partial<Reflection>) => {
@@ -46,6 +62,7 @@ export function ReflectionForm({ day, saved }: { day: string; saved: Reflection 
     try {
       await api.saveReflection(day, values);
       setStatus("Saved");
+      onSaved?.();
     } catch (e) {
       setStatus(e instanceof Error ? e.message : "Couldn't save");
     }
@@ -55,24 +72,24 @@ export function ReflectionForm({ day, saved }: { day: string; saved: Reflection 
     <form className="reflection stack" onSubmit={save}>
       <Scale label="Mood" value={values.mood} onChange={(mood) => set({ mood })} />
       <Scale label="Energy" value={values.energy} onChange={(energy) => set({ energy })} />
-      <textarea
-        placeholder="Best part of the day"
-        value={values.best_part ?? ""}
-        onChange={(e) => set({ best_part: e.target.value })}
-        rows={2}
-      />
-      <textarea
-        placeholder="What was harder than expected"
-        value={values.hardest ?? ""}
-        onChange={(e) => set({ hardest: e.target.value })}
-        rows={2}
-      />
-      <textarea
-        placeholder="First thing tomorrow"
-        value={values.tomorrow ?? ""}
-        onChange={(e) => set({ tomorrow: e.target.value })}
-        rows={1}
-      />
+      {(
+        [
+          ["best_part", "What felt good?"],
+          ["hardest", "What was hard?"],
+          ["did", "What did I actually do?"],
+          ["learned", "What did I learn?"],
+          ["tomorrow", "Tomorrow's next point"],
+        ] as const
+      ).map(([key, label]) => (
+        <label key={key}>
+          {label}
+          <textarea
+            value={values[key] ?? ""}
+            onChange={(e) => set({ [key]: e.target.value })}
+            rows={2}
+          />
+        </label>
+      ))}
       <div className="row-buttons">
         <button className="primary">Save reflection</button>
         {status && <span className="muted small">{status}</span>}

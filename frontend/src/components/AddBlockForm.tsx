@@ -4,8 +4,16 @@ import type { Category } from "../types/api";
 import { CATEGORIES } from "../utils/categories";
 import { parseClock } from "../utils/time";
 
-export function AddBlockForm({ day, onAdded }: { day: string; onAdded: () => void }) {
-  const [title, setTitle] = useState("");
+export function AddBlockForm({
+  day,
+  initialTitle = "",
+  onAdded,
+}: {
+  day: string;
+  initialTitle?: string;
+  onAdded: () => void;
+}) {
+  const [title, setTitle] = useState(initialTitle);
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("09:30");
   const [category, setCategory] = useState<Category>("other");

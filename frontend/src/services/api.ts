@@ -9,8 +9,10 @@ import type {
   NewBlock,
   Playback,
   Progress,
+  Capture,
   Reflection,
   Settings,
+  TimerInfo,
   User,
 } from "../types/api";
 
@@ -72,6 +74,7 @@ export const api = {
 
   progress: (end: string) => request<Progress>(`/api/progress?end=${end}`),
   playback: (day: string) => request<Playback>(`/api/days/${day}/playback`),
+  reflection: (day: string) => request<Reflection | null>(`/api/days/${day}/reflection`),
   saveReflection: (day: string, reflection: Reflection) =>
     request<Reflection>(`/api/days/${day}/reflection`, { method: "PUT", body: json(reflection) }),
 
@@ -122,6 +125,24 @@ export const api = {
     request<NewApiToken>("/api/tokens", { method: "POST", body: json({ name }) }),
   revokeToken: (id: string) => request<void>(`/api/tokens/${id}`, { method: "DELETE" }),
 
+  captures: () => request<Capture[]>("/api/captures"),
+  addCapture: (text: string) =>
+    request<Capture>("/api/captures", { method: "POST", body: json({ text }) }),
+  deleteCapture: (id: string) => request<void>(`/api/captures/${id}`, { method: "DELETE" }),
+  timers: () => request<TimerInfo[]>("/api/timers"),
+  startTimer: (kind: TimerInfo["kind"], minutes: number) =>
+    request<TimerInfo>("/api/timers", { method: "POST", body: json({ kind, minutes }) }),
+  dismissTimer: (id: string) => request<void>(`/api/timers/${id}`, { method: "DELETE" }),
+  finishRecovery: (day: string, stepsDone: number) =>
+    request<void>(`/api/days/${day}/recover`, {
+      method: "POST",
+      body: json({ steps_done: stepsDone }),
+    }),
+  shiftDay: (day: string, minutes: number, fromMin: number) =>
+    request<{ moved: number }>(`/api/days/${day}/shift`, {
+      method: "POST",
+      body: json({ minutes, from_min: fromMin }),
+    }),
   settings: () => request<Settings>("/api/settings"),
   saveSettings: (settings: Settings) =>
     request<Settings>("/api/settings", { method: "PUT", body: json(settings) }),
