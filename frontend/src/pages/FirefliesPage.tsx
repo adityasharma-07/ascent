@@ -23,6 +23,7 @@ export function FirefliesPage() {
 
   return (
     <>
+      <h2 className="page-title">Fireflies</h2>
       <p className="muted intro">Save the moments worth keeping. The jar brings them back later.</p>
       <FireflyComposer onSaved={(f) => setFireflies((list) => [f, ...(list ?? [])])} />
 

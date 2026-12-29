@@ -36,6 +36,7 @@ export function JarPage() {
 
   return (
     <section className="jar-page">
+      <h2 className="page-title">Jar</h2>
       <JarArt count={count} />
       {count === 0 ? (
         <p className="muted">

@@ -1,37 +1,32 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import type { User } from "../types/api";
+import { FireflyIcon, GearIcon, JarIcon, ProgressIcon, TodayIcon } from "./icons";
 
-export function Layout({
-  user,
-  onLogout,
-  children,
-}: {
-  user: User;
-  onLogout: () => void;
-  children: ReactNode;
-}) {
+const TABS = [
+  { to: "/", label: "Today", icon: <TodayIcon />, end: true },
+  { to: "/fireflies", label: "Fireflies", icon: <FireflyIcon /> },
+  { to: "/progress", label: "Progress", icon: <ProgressIcon /> },
+  { to: "/jar", label: "Jar", icon: <JarIcon /> },
+];
+
+export function Layout({ children }: { children: ReactNode }) {
   return (
     <main className="page">
       <header className="topbar">
         <h1 className="brand">Ascent</h1>
-        <div className="muted small">
-          {user.display_name} ·{" "}
-          <button className="link small" onClick={onLogout}>
-            Log out
-          </button>
-        </div>
-      </header>
-      <nav className="tabs">
-        <NavLink to="/" end>
-          Today
+        <NavLink to="/settings" className="icon-button" aria-label="Settings">
+          <GearIcon />
         </NavLink>
-        <NavLink to="/fireflies">Fireflies</NavLink>
-        <NavLink to="/jar">Jar</NavLink>
-        <NavLink to="/progress">Progress</NavLink>
-        <NavLink to="/connect">AI</NavLink>
-      </nav>
+      </header>
       {children}
+      <nav className="tabbar" aria-label="Main">
+        {TABS.map((tab) => (
+          <NavLink key={tab.to} to={tab.to} end={tab.end}>
+            {tab.icon}
+            <span>{tab.label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </main>
   );
 }

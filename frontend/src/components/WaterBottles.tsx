@@ -53,22 +53,28 @@ export function WaterBottles({
   onAdd: () => void;
   onUndo: () => void;
 }) {
+  const done = quarters >= goalQuarters;
   return (
     <div className="water">
-      <button className="bottles" onClick={onAdd} aria-label="Log a quarter bottle of water">
+      <div className="bottles" aria-hidden="true">
         {bottleLevels(quarters, goalQuarters).map((level, i) => (
           <Bottle key={i} level={level} />
         ))}
-      </button>
-      <div>
-        <div className="small">{waterLabel(quarters, goalQuarters)}</div>
-        <div className="muted small">
-          Tap a bottle for ¼ ·{" "}
-          <button className="link small" onClick={onUndo} disabled={quarters === 0}>
-            undo
-          </button>
-        </div>
       </div>
+      <div className="water-text">
+        <div>{waterLabel(quarters, goalQuarters)}</div>
+        <button className="link small" onClick={onUndo} disabled={quarters === 0}>
+          Undo last
+        </button>
+      </div>
+      <button
+        className="water-add"
+        onClick={onAdd}
+        disabled={done}
+        aria-label="Log a quarter bottle of water"
+      >
+        +¼
+      </button>
     </div>
   );
 }

@@ -28,26 +28,32 @@ export function AddBlockForm({ day, onAdded }: { day: string; onAdded: () => voi
   }
 
   return (
-    <form className="card add-block" onSubmit={submit}>
+    <form className="add-block" onSubmit={submit}>
       <input
-        placeholder="Add a block…"
+        placeholder="What's the block?"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         required
+        autoFocus
       />
-      <input
-        type="time"
-        value={start}
-        onChange={(e) => setStart(e.target.value)}
-        aria-label="Start"
-      />
-      <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="End" />
-      <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+      <label>
+        Start
+        <input type="time" value={start} onChange={(e) => setStart(e.target.value)} />
+      </label>
+      <label>
+        End
+        <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
+      </label>
+      <select
+        value={category}
+        onChange={(e) => setCategory(e.target.value as Category)}
+        aria-label="Category"
+      >
         {CATEGORIES.map((c) => (
           <option key={c}>{c}</option>
         ))}
       </select>
-      <button className="primary">Add</button>
+      <button className="primary">Add block</button>
       {error && <p className="error small">{error}</p>}
     </form>
   );

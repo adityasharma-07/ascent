@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Fireflies } from "./components/Fireflies";
 import { Layout } from "./components/Layout";
-import { Treeline } from "./components/Treeline";
+import { Forest } from "./components/Forest";
 import { ConnectPage } from "./pages/ConnectPage";
 import { FirefliesPage } from "./pages/FirefliesPage";
 import { JarPage } from "./pages/JarPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProgressPage } from "./pages/ProgressPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { TodayPage } from "./pages/TodayPage";
 import { api, ApiError } from "./services/api";
 import type { User } from "./types/api";
@@ -30,7 +31,7 @@ export default function App() {
   if (offline) {
     return (
       <>
-        <Treeline />
+        <Forest />
         <Fireflies />
         <main className="page narrow">
           <h1 className="brand">Ascent</h1>
@@ -43,11 +44,11 @@ export default function App() {
     );
   }
 
-  if (user === undefined) return <Treeline />;
+  if (user === undefined) return <Forest />;
 
   return (
     <>
-      <Treeline />
+      <Forest />
       {showBackground && <Fireflies />}
       <Routes>
         <Route
@@ -57,7 +58,7 @@ export default function App() {
         {user ? (
           <Route
             element={
-              <Layout user={user} onLogout={() => api.logout().finally(() => setUser(null))}>
+              <Layout>
                 <Outlet />
               </Layout>
             }
@@ -67,6 +68,15 @@ export default function App() {
             <Route path="/jar" element={<JarPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/connect" element={<ConnectPage />} />
+            <Route
+              path="/settings"
+              element={
+                <SettingsPage
+                  user={user}
+                  onLogout={() => api.logout().finally(() => setUser(null))}
+                />
+              }
+            />
           </Route>
         ) : (
           <Route path="/" element={<Navigate to="/login" replace />} />
