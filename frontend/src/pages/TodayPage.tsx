@@ -3,6 +3,8 @@ import { AddBlockForm } from "../components/AddBlockForm";
 import { BlockRow } from "../components/BlockRow";
 import { DayPlayback } from "../components/DayPlayback";
 import { PlanWithAI } from "../components/PlanWithAI";
+import { PlusIcon } from "../components/icons";
+import { Sheet } from "../components/Sheet";
 import { Rings } from "../components/Rings";
 import { WaterBottles } from "../components/WaterBottles";
 import { api } from "../services/api";
@@ -19,6 +21,7 @@ export function TodayPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const csvInput = useRef<HTMLInputElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [sheet, setSheet] = useState<"add" | null>(null);
   // First visit on this device opens the welcome; afterwards the toolbar button does.
   const [planner, setPlanner] = useState<"welcome" | "plan" | null>(() =>
     localStorage.getItem(WELCOMED_KEY) ? null : "welcome",
@@ -65,76 +68,87 @@ export function TodayPage() {
     setSummary(await (action === "log" ? api.logWater(day) : api.undoWater(day)));
   }
 
+  const heading = new Date(`${day}T12:00:00`).toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
     <>
       <nav className="day-nav">
         <button
-          className="link"
+          className="icon-button"
           onClick={() => setDay(shiftDay(day, -1))}
           aria-label="Previous day"
         >
           ‹
         </button>
-        <strong>{isToday ? "Today" : day}</strong>
-        <button className="link" onClick={() => setDay(shiftDay(day, 1))} aria-label="Next day">
+        <div className="day-title">
+          <strong>{heading}</strong>
+          {!isToday && (
+            <button className="link small" onClick={() => setDay(planDay())}>
+              Back to today
+            </button>
+          )}
+        </div>
+        <button
+          className="icon-button"
+          onClick={() => setDay(shiftDay(day, 1))}
+          aria-label="Next day"
+        >
           ›
         </button>
       </nav>
 
       {error && <p className="error">{error}</p>}
+      {notice && <p className="notice small">{notice}</p>}
 
       {summary && (
         <>
-          <section className="hero">
+          <section className="card hero">
             <Rings score={summary.score} rings={summary.rings} />
-            <div className="stack">
-              {isToday && (
-                <>
+            {isToday && (
+              <div className="now-next">
+                <div>
+                  <div className="eyebrow">Now</div>
+                  <div className="now-title">{now ? now.title : "Nothing scheduled"}</div>
+                </div>
+                {next && (
                   <div>
-                    <div className="eyebrow">Now</div>
-                    <div>{now ? now.title : "Nothing scheduled"}</div>
-                  </div>
-                  {next && (
+                    <div className="eyebrow">Next</div>
                     <div>
-                      <div className="eyebrow">Next</div>
-                      <div>
-                        {next.title}{" "}
-                        <span className="muted small">
-                          {rangeLabel(next.start_min, next.end_min)}
-                        </span>
-                      </div>
+                      {next.title}{" "}
+                      <span className="muted small num">
+                        {rangeLabel(next.start_min, next.end_min)}
+                      </span>
                     </div>
-                  )}
-                </>
-              )}
-              <WaterBottles
-                quarters={summary.water_quarters}
-                goalQuarters={summary.water_goal_quarters}
-                onAdd={() => water("log")}
-                onUndo={() => water("undo")}
-              />
-            </div>
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
-          <div className="toolbar">
-            <button className="primary" onClick={() => setPlanner("plan")}>
-              Plan with AI
-            </button>
-            <button onClick={() => setPlaying(true)}>Play back the day</button>
-            <button onClick={() => csvInput.current?.click()}>Import CSV</button>
-            <input
-              ref={csvInput}
-              type="file"
-              accept=".csv,text/csv"
-              hidden
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) importCsv(file);
-              }}
+          <section className="card">
+            <WaterBottles
+              quarters={summary.water_quarters}
+              goalQuarters={summary.water_goal_quarters}
+              onAdd={() => water("log")}
+              onUndo={() => water("undo")}
             />
-            {notice && <span className="muted small">{notice}</span>}
-          </div>
+          </section>
+
+          <input
+            ref={csvInput}
+            type="file"
+            accept=".csv,text/csv"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) importCsv(file);
+            }}
+          />
 
           {playing && <DayPlayback day={day} onClose={() => setPlaying(false)} />}
 
@@ -146,10 +160,23 @@ export function TodayPage() {
             />
           )}
 
-          <AddBlockForm day={day} onAdded={reload} />
+          <div className="plan-head">
+            <h2>Plan</h2>
+            <button onClick={() => setSheet("add")}>
+              <PlusIcon /> Add
+            </button>
+          </div>
 
           {summary.blocks.length === 0 ? (
-            <p className="muted empty">No blocks yet. Add one or import a CSV.</p>
+            <div className="card empty">
+              <p>Nothing planned for this day.</p>
+              <div className="row-buttons">
+                <button className="primary" onClick={() => setPlanner("plan")}>
+                  Plan it with your assistant
+                </button>
+                <button onClick={() => setSheet("add")}>Add a block</button>
+              </div>
+            </div>
           ) : (
             <ol className="timeline">
               {summary.blocks.map((block) => (
@@ -161,6 +188,44 @@ export function TodayPage() {
                 />
               ))}
             </ol>
+          )}
+
+          {sheet && (
+            <Sheet title="Add to this day" onClose={() => setSheet(null)}>
+              <div className="sheet-actions">
+                <button
+                  onClick={() => {
+                    setSheet(null);
+                    setPlanner("plan");
+                  }}
+                >
+                  Plan with your assistant
+                </button>
+                <button
+                  onClick={() => {
+                    setSheet(null);
+                    csvInput.current?.click();
+                  }}
+                >
+                  Import a CSV
+                </button>
+                <button
+                  onClick={() => {
+                    setSheet(null);
+                    setPlaying(true);
+                  }}
+                >
+                  Play back the day
+                </button>
+              </div>
+              <AddBlockForm
+                day={day}
+                onAdded={() => {
+                  setSheet(null);
+                  reload();
+                }}
+              />
+            </Sheet>
           )}
         </>
       )}

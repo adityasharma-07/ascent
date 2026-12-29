@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { api } from "../services/api";
 import { CameraCapture } from "./CameraCapture";
+import { CameraIcon, CheckIcon, MoreIcon } from "./icons";
 import { EditBlockForm } from "./EditBlockForm";
 import type { Block } from "../types/api";
 import { shrinkImage } from "../utils/images";
@@ -25,6 +26,7 @@ export function BlockRow({
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [camera, setCamera] = useState(false);
+  const [menu, setMenu] = useState(false);
   const done = block.state === "done";
   const skipped = block.state === "skipped";
 
@@ -47,6 +49,11 @@ export function BlockRow({
     return run(() => api.completeBlock(block.id));
   }
 
+  function pick(action: () => Promise<unknown> | void) {
+    setMenu(false);
+    return action();
+  }
+
   return (
     <li className={`block ${block.state} ${isNow ? "now" : ""}`}>
       <button
@@ -55,7 +62,7 @@ export function BlockRow({
         disabled={busy || skipped}
         aria-label={done ? `Mark ${block.title} not done` : `Complete ${block.title}`}
       >
-        {done ? "done" : block.needs_photo ? "photo" : "do"}
+        {done ? <CheckIcon /> : block.needs_photo ? <CameraIcon /> : null}
       </button>
       {camera && (
         <CameraCapture
@@ -94,16 +101,14 @@ export function BlockRow({
         </div>
       ) : (
         <div className="block-body">
-          <div className="block-title">
-            {block.title}
-            {block.is_optional && <span className="tag">if time allows</span>}
+          <div className="block-title">{block.title}</div>
+          <div className="block-meta">
+            <span className="num">{rangeLabel(block.start_min, block.end_min)}</span>
+            <span className="chip">{block.category}</span>
+            {block.is_optional && <span className="chip soft">if time allows</span>}
             {done && block.photo_id && isFireflyTitle(block.title) && (
-              <span className="tag">in your jar</span>
+              <span className="chip glow">in your jar</span>
             )}
-          </div>
-          <div className="muted small">
-            <span className="num">{rangeLabel(block.start_min, block.end_min)}</span> ·{" "}
-            {block.category}
           </div>
           {block.notes && <div className="muted small notes">{block.notes}</div>}
           {block.photo_id && (
@@ -111,40 +116,50 @@ export function BlockRow({
               className="proof"
               src={api.photoUrl(block.photo_id)}
               alt={`Proof for ${block.title}`}
+              loading="lazy"
             />
           )}
           {error && <p className="error small">{error}</p>}
-          {!done && (
-            <div className="row-actions">
-              <button className="link small" onClick={() => run(() => api.skipBlock(block.id))}>
+          {menu && (
+            <div className="block-menu">
+              <button onClick={() => pick(() => run(() => api.skipBlock(block.id)))}>
                 {skipped ? "Un-skip" : "Skip"}
               </button>
               {!block.needs_photo && !skipped && (
-                <button className="link small" onClick={() => fileInput.current?.click()}>
-                  Complete with a photo
+                <button onClick={() => pick(() => fileInput.current?.click())}>
+                  Finish with a photo
                 </button>
               )}
               {block.needs_photo && !skipped && (
                 <button
-                  className="link small"
-                  onClick={() => run(() => api.updateBlock(block.id, { needs_photo: false }))}
+                  onClick={() =>
+                    pick(() => run(() => api.updateBlock(block.id, { needs_photo: false })))
+                  }
                   title="Remembered for this task on future days"
                 >
                   No photo for this task
                 </button>
               )}
-              <button className="link small" onClick={() => setEditing(true)}>
-                Edit
-              </button>
+              <button onClick={() => pick(() => setEditing(true))}>Edit</button>
               <button
-                className="link small danger"
-                onClick={() => run(() => api.deleteBlock(block.id))}
+                className="danger"
+                onClick={() => pick(() => run(() => api.deleteBlock(block.id)))}
               >
                 Delete
               </button>
             </div>
           )}
         </div>
+      )}
+      {!done && !editing && (
+        <button
+          className="icon-button"
+          onClick={() => setMenu(!menu)}
+          aria-label={`More for ${block.title}`}
+          aria-expanded={menu}
+        >
+          <MoreIcon />
+        </button>
       )}
     </li>
   );
