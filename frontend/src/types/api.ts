@@ -99,6 +99,11 @@ export interface Reflection {
   tomorrow: string | null;
 }
 
+export interface RestoreResult {
+  added: Record<string, number>;
+  skipped: Record<string, number>;
+}
+
 export interface WeeklyReview {
   week_start?: string;
   went_well: string | null;

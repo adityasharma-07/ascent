@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { ArchiveSection } from "../components/ArchiveSection";
 import { api } from "../services/api";
 import type { Settings, User } from "../types/api";
 import { disablePush, enablePush, pushState, type PushState } from "../utils/push";
@@ -238,6 +239,8 @@ export function SettingsPage({
           onChange={(v) => save({ rough_day_offer: v })}
         />
       </Section>
+
+      <ArchiveSection />
 
       <Link className="card row-link" to="/connect">
         <div>

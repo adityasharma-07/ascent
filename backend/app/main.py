@@ -7,6 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.routing import Route
 
 from app.api import (
+    archive as archive_api,
+)
+from app.api import (
     auth,
     blocks,
     days,
@@ -59,6 +62,7 @@ app.include_router(fireflies.router)
 app.include_router(photos.router)
 app.include_router(progress.router)
 app.include_router(push.router)
+app.include_router(archive_api.router)
 app.include_router(settings_api.router)
 app.include_router(tokens.router)
 app.include_router(tools.router)
