@@ -1,7 +1,7 @@
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -21,6 +21,7 @@ class Firefly(Base):
     title: Mapped[str] = mapped_column(String(120))
     caption: Mapped[str | None] = mapped_column(Text)
     is_favorite: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_archived: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # Set when the firefly came from completing a "Firefly ..." block in the plan.
     block_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("blocks.id", ondelete="SET NULL"), unique=True

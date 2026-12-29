@@ -1161,3 +1161,42 @@ input[type="checkbox"][role="switch"]:checked::after {
 .reflection label {
   gap: 4px;
 }
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+.filters input[type="search"] {
+  grid-column: 1 / -1;
+}
+.month-head {
+  margin: 20px 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.firefly.archived {
+  opacity: 0.6;
+}
+.menu-link {
+  padding: 8px 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.playback-media.fade {
+  animation: fadein 0.5s ease;
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+}
+.on-this-day {
+  width: 100%;
+  text-align: left;
+  margin-top: 16px;
+}

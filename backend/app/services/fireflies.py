@@ -1,13 +1,16 @@
 import random
 import uuid
-from datetime import date
+import zlib
+from datetime import date, timedelta
 
 from fastapi import UploadFile
-from sqlalchemy import select
+from sqlalchemy import extract, or_, select
 from sqlalchemy.orm import Session
 
-from app.models import Block, Firefly, FireflyPhoto, Photo, User
+from app.models import Block, BlockState, Firefly, FireflyPhoto, Photo, User
+from app.services import blocks as blocks_svc
 from app.services import photos
+from app.services import settings as settings_svc
 
 
 def get_firefly(db: Session, user: User, firefly_id: uuid.UUID) -> Firefly | None:
@@ -15,11 +18,63 @@ def get_firefly(db: Session, user: User, firefly_id: uuid.UUID) -> Firefly | Non
     return firefly if firefly is not None and firefly.user_id == user.id else None
 
 
-def list_fireflies(db: Session, user: User, favorites_only: bool = False) -> list[Firefly]:
+def list_fireflies(
+    db: Session,
+    user: User,
+    favorites_only: bool = False,
+    include_archived: bool = False,
+    query: str | None = None,
+    year: int | None = None,
+    month: int | None = None,
+) -> list[Firefly]:
     stmt = select(Firefly).where(Firefly.user_id == user.id)
     if favorites_only:
         stmt = stmt.where(Firefly.is_favorite.is_(True))
-    return list(db.scalars(stmt.order_by(Firefly.created_at.desc())))
+    if not include_archived:
+        stmt = stmt.where(Firefly.is_archived.is_(False))
+    if query and query.strip():
+        like = f"%{query.strip()}%"
+        stmt = stmt.where(or_(Firefly.title.ilike(like), Firefly.caption.ilike(like)))
+    if year is not None:
+        stmt = stmt.where(extract("year", Firefly.day) == year)
+    if month is not None:
+        stmt = stmt.where(extract("month", Firefly.day) == month)
+    return list(db.scalars(stmt.order_by(Firefly.day.desc(), Firefly.created_at.desc())))
+
+
+def on_this_day(db: Session, user: User, day: date) -> list[Firefly]:
+    """Fireflies from this date in earlier years."""
+    stmt = select(Firefly).where(
+        Firefly.user_id == user.id,
+        Firefly.is_archived.is_(False),
+        extract("month", Firefly.day) == day.month,
+        extract("day", Firefly.day) == day.day,
+        extract("year", Firefly.day) < day.year,
+    )
+    return list(db.scalars(stmt.order_by(Firefly.day.desc())))
+
+
+ROUGH_DAY_SCORE = 40
+ROUGH_DAY_MIN_MEMORIES = 10
+
+
+def rough_day_offer(db: Session, user: User, day: date) -> Firefly | None:
+    """After a low-scoring day, one memory to open today. The pick depends only on
+    the user and the date, so it is the same one all day."""
+    if not settings_svc.get_settings(db, user).rough_day_offer:
+        return None
+    yesterday = day - timedelta(days=1)
+    blocks = blocks_svc.blocks_for_day(db, user, yesterday)
+    if not any(b.state != BlockState.skipped for b in blocks):
+        return None
+    goal = settings_svc.water_goal_quarters(db, user)
+    score = blocks_svc.day_score(blocks, blocks_svc.water_quarters(db, user, yesterday), goal)
+    if score.score > ROUGH_DAY_SCORE:
+        return None
+    memories = sorted(list_fireflies(db, user), key=lambda f: str(f.id))
+    if len(memories) < ROUGH_DAY_MIN_MEMORIES:
+        return None
+    return memories[zlib.crc32(f"{user.id}{day}".encode()) % len(memories)]
 
 
 async def create_firefly(

@@ -4,6 +4,7 @@ import { FireflyCard } from "../components/FireflyCard";
 import { JarArt } from "../components/JarArt";
 import { api } from "../services/api";
 import type { Firefly } from "../types/api";
+import { planDay } from "../utils/time";
 
 // How many recent pulls the server is asked to skip.
 const RECENT_LIMIT = 5;
@@ -13,12 +14,14 @@ export function JarPage() {
   const [pulled, setPulled] = useState<Firefly | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [today, setToday] = useState<Firefly[]>([]);
 
   useEffect(() => {
     api.fireflies().then(
       (all) => setCount(all.length),
       (e: Error) => setError(e.message),
     );
+    api.onThisDay(planDay()).then(setToday, () => undefined);
   }, []);
 
   async function pull() {
@@ -53,6 +56,14 @@ export function JarPage() {
         </>
       )}
       {error && <p className="error">{error}</p>}
+      {today.length > 0 && (
+        <div className="on-this-day">
+          <h3 className="section-title">On this day</h3>
+          {today.map((f) => (
+            <FireflyCard key={f.id} firefly={f} onChange={() => undefined} />
+          ))}
+        </div>
+      )}
       {pulled && (
         <div className="pulled">
           <FireflyCard key={pulled.id} firefly={pulled} onChange={setPulled} />

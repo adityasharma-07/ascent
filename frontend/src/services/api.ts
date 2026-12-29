@@ -56,6 +56,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const json = (body: unknown) => JSON.stringify(body);
 
+export interface FireflyFilters {
+  favorites?: boolean;
+  archived?: boolean;
+  q?: string;
+  year?: number;
+  month?: number;
+}
+
 export const api = {
   me: () => request<User>("/api/auth/me"),
   login: (email: string, password: string) =>
@@ -97,8 +105,18 @@ export const api = {
     return request<ImportResult>("/api/blocks/import", { method: "POST", body: form });
   },
 
-  fireflies: (favoritesOnly = false) =>
-    request<Firefly[]>(`/api/fireflies${favoritesOnly ? "?favorites=true" : ""}`),
+  fireflies: (filters: FireflyFilters = {}) => {
+    const query = new URLSearchParams();
+    if (filters.favorites) query.set("favorites", "true");
+    if (filters.archived) query.set("archived", "true");
+    if (filters.q) query.set("q", filters.q);
+    if (filters.year) query.set("year", String(filters.year));
+    if (filters.month) query.set("month", String(filters.month));
+    return request<Firefly[]>(`/api/fireflies?${query}`);
+  },
+  onThisDay: (day: string) => request<Firefly[]>(`/api/fireflies/on-this-day?day=${day}`),
+  /** Resolves to undefined when there is no offer today (204). */
+  roughDay: (day: string) => request<Firefly | undefined>(`/api/fireflies/rough-day?day=${day}`),
   createFirefly: (day: string, title: string, caption: string, photos: Blob[]) => {
     const form = new FormData();
     form.append("day", day);
@@ -111,7 +129,7 @@ export const api = {
   },
   updateFirefly: (
     id: string,
-    changes: Partial<Pick<Firefly, "title" | "caption" | "is_favorite">>,
+    changes: Partial<Pick<Firefly, "title" | "caption" | "is_favorite" | "is_archived">>,
   ) => request<Firefly>(`/api/fireflies/${id}`, { method: "PATCH", body: json(changes) }),
   deleteFirefly: (id: string) => request<void>(`/api/fireflies/${id}`, { method: "DELETE" }),
   /** Resolves to undefined when the jar is empty (204). */

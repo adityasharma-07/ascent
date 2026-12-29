@@ -70,6 +70,7 @@ export interface Firefly {
   title: string;
   caption: string | null;
   is_favorite: boolean;
+  is_archived: boolean;
   created_at: string;
   photo_ids: string[];
   media: { id: string; content_type: string }[];

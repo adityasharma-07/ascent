@@ -34,9 +34,24 @@ def _owned(db: Session, user: User, firefly_id: uuid.UUID) -> Firefly:
 
 @router.get("", response_model=list[FireflyOut])
 def list_fireflies(
-    favorites: bool = False, user: User = Depends(current_user), db: Session = Depends(get_db)
+    favorites: bool = False,
+    archived: bool = False,
+    q: str | None = Query(default=None, max_length=100),
+    year: int | None = Query(default=None, ge=1970, le=2200),
+    month: int | None = Query(default=None, ge=1, le=12),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
 ) -> list[FireflyOut]:
-    return [FireflyOut.of(f) for f in svc.list_fireflies(db, user, favorites_only=favorites)]
+    found = svc.list_fireflies(
+        db,
+        user,
+        favorites_only=favorites,
+        include_archived=archived,
+        query=q,
+        year=year,
+        month=month,
+    )
+    return [FireflyOut.of(f) for f in found]
 
 
 @router.post("", response_model=FireflyOut, status_code=status.HTTP_201_CREATED)
@@ -64,6 +79,25 @@ def pull_from_jar(
     db: Session = Depends(get_db),
 ) -> FireflyOut | Response:
     firefly = svc.pull_from_jar(db, user, recent)
+    if firefly is None:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return FireflyOut.of(firefly)
+
+
+@router.get("/on-this-day", response_model=list[FireflyOut])
+def on_this_day(
+    day: date, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> list[FireflyOut]:
+    return [FireflyOut.of(f) for f in svc.on_this_day(db, user, day)]
+
+
+@router.get(
+    "/rough-day", response_model=FireflyOut, responses={204: {"description": "No offer today"}}
+)
+def rough_day(
+    day: date, user: User = Depends(current_user), db: Session = Depends(get_db)
+) -> FireflyOut | Response:
+    firefly = svc.rough_day_offer(db, user, day)
     if firefly is None:
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     return FireflyOut.of(firefly)

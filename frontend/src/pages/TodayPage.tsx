@@ -4,6 +4,7 @@ import { BlockRow } from "../components/BlockRow";
 import { CaptureSheet } from "../components/CaptureSheet";
 import { DayPlayback } from "../components/DayPlayback";
 import { EndDaySheet } from "../components/EndDaySheet";
+import { FireflyCard } from "../components/FireflyCard";
 import { PlanWithAI } from "../components/PlanWithAI";
 import { RecoverSheet } from "../components/RecoverSheet";
 import { PlusIcon } from "../components/icons";
@@ -15,7 +16,7 @@ import { WakeFlow } from "../components/WakeFlow";
 import { WaterBottles } from "../components/WaterBottles";
 import { api } from "../services/api";
 import { useSettings } from "../settingsContext";
-import type { DaySummary, TimerInfo } from "../types/api";
+import type { DaySummary, Firefly, TimerInfo } from "../types/api";
 import { nowAndNext } from "../utils/nowNext";
 import { minutesIntoPlanDay, planDay, rangeLabel, shiftDay } from "../utils/time";
 
@@ -40,6 +41,7 @@ export function TodayPage() {
   const [playing, setPlaying] = useState(false);
   const [sheet, setSheet] = useState<Sheets | null>(null);
   const [timerKey, setTimerKey] = useState(0);
+  const [offer, setOffer] = useState<Firefly | null>(null);
   const [wakeDone, setWakeDone] = useState(
     () => !!localStorage.getItem(`ascent.wake.${planDay()}`),
   );
@@ -65,6 +67,17 @@ export function TodayPage() {
   }, [day]);
 
   useEffect(reload, [reload]);
+
+  // After a low-scoring day, one memory stays on Today until it's dismissed.
+  useEffect(() => {
+    setOffer(null);
+    if (day !== planDay() || settings?.rough_day_offer === false) return;
+    if (localStorage.getItem(`ascent.rough.${day}`)) return;
+    api.roughDay(day).then(
+      (f) => setOffer(f ?? null),
+      () => undefined,
+    );
+  }, [day, settings?.rough_day_offer]);
 
   const isToday = day === planDay();
   const hour = new Date().getHours();
@@ -157,6 +170,22 @@ export function TodayPage() {
             )}
             {summary.recovered && <p className="recovered small">You turned this day around.</p>}
           </section>
+
+          {offer && (
+            <section className="card stack">
+              <div className="eyebrow">A memory for today</div>
+              <FireflyCard firefly={offer} onChange={setOffer} />
+              <button
+                className="link small"
+                onClick={() => {
+                  localStorage.setItem(`ascent.rough.${day}`, "1");
+                  setOffer(null);
+                }}
+              >
+                Not now
+              </button>
+            </section>
+          )}
 
           {showWake && (
             <section className="card stack wake-card">

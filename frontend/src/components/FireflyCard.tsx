@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../services/api";
 import type { Firefly } from "../types/api";
+import { FireflyReplay } from "./FireflyReplay";
 
 export function FireflyCard({
   firefly,
@@ -12,12 +13,14 @@ export function FireflyCard({
   onDelete?: (id: string) => void;
 }) {
   const [index, setIndex] = useState(0);
+  const [replay, setReplay] = useState(false);
+  const [menu, setMenu] = useState(false);
   const count = firefly.media.length;
   const current = firefly.media[index];
   const next = () => setIndex((index + 1) % count);
 
   return (
-    <article className="firefly">
+    <article className={`firefly ${firefly.is_archived ? "archived" : ""}`}>
       {current.content_type.startsWith("video/") ? (
         <video
           key={current.id}
@@ -56,19 +59,43 @@ export function FireflyCard({
         >
           {firefly.is_favorite ? "Unfavorite" : "Favorite"}
         </button>
-        {onDelete && (
-          <button
-            className="link small danger"
-            onClick={async () => {
-              if (!confirm("Delete this firefly and its photos?")) return;
-              await api.deleteFirefly(firefly.id);
-              onDelete(firefly.id);
-            }}
-          >
-            Delete
+        {(count > 1 || current.content_type.startsWith("video/")) && (
+          <button className="link small" onClick={() => setReplay(true)}>
+            Replay
           </button>
         )}
+        <button className="link small" onClick={() => setMenu(!menu)} aria-expanded={menu}>
+          More
+        </button>
       </div>
+      {menu && (
+        <div className="block-menu">
+          <a className="menu-link" href={api.photoUrl(current.id)} download>
+            Save this {current.content_type.startsWith("video/") ? "clip" : "photo"}
+          </a>
+          <button
+            onClick={async () => {
+              setMenu(false);
+              onChange(await api.updateFirefly(firefly.id, { is_archived: !firefly.is_archived }));
+            }}
+          >
+            {firefly.is_archived ? "Put back" : "Archive"}
+          </button>
+          {onDelete && (
+            <button
+              className="danger"
+              onClick={async () => {
+                if (!confirm("Delete this firefly and its photos?")) return;
+                await api.deleteFirefly(firefly.id);
+                onDelete(firefly.id);
+              }}
+            >
+              Delete
+            </button>
+          )}
+        </div>
+      )}
+      {replay && <FireflyReplay firefly={firefly} onClose={() => setReplay(false)} />}
     </article>
   );
 }
