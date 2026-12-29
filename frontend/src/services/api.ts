@@ -10,6 +10,7 @@ import type {
   Playback,
   JournalEntry,
   Progress,
+  RestoreResult,
   WeeklyReview,
   Capture,
   Reflection,
@@ -82,6 +83,11 @@ export const api = {
   undoWater: (day: string) =>
     request<DaySummary>(`/api/days/${day}/water/last`, { method: "DELETE" }),
 
+  restoreArchive: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<RestoreResult>("/api/archive/restore", { method: "POST", body: form });
+  },
   review: (week: string) => request<WeeklyReview | null>(`/api/progress/review/${week}`),
   saveReview: (week: string, body: WeeklyReview) =>
     request<WeeklyReview>(`/api/progress/review/${week}`, { method: "PUT", body: json(body) }),
@@ -178,5 +184,6 @@ export const api = {
     request<void>("/api/push/unsubscribe", { method: "POST", body: json({ endpoint }) }),
   pushTest: () => request<{ sent: number }>("/api/push/test", { method: "POST" }),
 
+  archiveUrl: () => `${API_BASE_URL}/api/archive`,
   photoUrl: (photoId: string) => `${API_BASE_URL}/api/photos/${photoId}`,
 };
