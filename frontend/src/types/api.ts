@@ -44,6 +44,7 @@ export interface DaySummary {
   rings: { body: number; mind: number; life: number };
   water_quarters: number;
   water_goal_quarters: number;
+  recovered: boolean;
   blocks: Block[];
 }
 
@@ -92,6 +93,8 @@ export interface Reflection {
   energy: number | null;
   best_part: string | null;
   hardest: string | null;
+  did: string | null;
+  learned: string | null;
   tomorrow: string | null;
 }
 
@@ -149,4 +152,18 @@ export interface Settings {
   ambient_fireflies: boolean;
   rough_day_offer: boolean;
   vacation_until: string | null;
+}
+
+export interface Capture {
+  id: string;
+  text: string;
+  created_at: string;
+}
+
+export interface TimerInfo {
+  id: string;
+  kind: "nap" | "shower" | "scroll";
+  minutes: number;
+  started_at: string;
+  ends_at: string;
 }

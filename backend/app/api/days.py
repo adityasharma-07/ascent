@@ -11,6 +11,7 @@ from app.schemas.days import Playback, ReflectionIn, ReflectionOut
 from app.services import blocks as svc
 from app.services import days as days_svc
 from app.services import settings as settings_svc
+from app.services import tools as tools_svc
 
 router = APIRouter(prefix="/api/days", tags=["days"])
 
@@ -26,6 +27,7 @@ def _summary(db: Session, user: User, day: date) -> DaySummary:
         rings=Rings(body=score.body, mind=score.mind, life=score.life),
         water_quarters=quarters,
         water_goal_quarters=goal,
+        recovered=tools_svc.is_recovered(db, user, day, blocks),
         blocks=[BlockOut.model_validate(b) for b in blocks],
     )
 

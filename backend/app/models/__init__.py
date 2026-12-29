@@ -5,6 +5,7 @@ from app.models.push import AppSecret, PushSubscription, SentReminder
 from app.models.reflection import Reflection
 from app.models.settings import UserSettings
 from app.models.token import ApiToken
+from app.models.tools import Capture, Recovery, Timer
 from app.models.user import Session, User
 from app.models.water import WaterLog
 
@@ -13,14 +14,17 @@ __all__ = [
     "AppSecret",
     "Block",
     "BlockState",
+    "Capture",
     "Firefly",
     "FireflyPhoto",
     "Photo",
     "PhotoOptOut",
     "PushSubscription",
+    "Recovery",
     "Reflection",
     "SentReminder",
     "Session",
+    "Timer",
     "User",
     "UserSettings",
     "WaterLog",

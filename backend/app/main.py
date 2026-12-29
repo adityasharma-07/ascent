@@ -16,6 +16,7 @@ from app.api import (
     progress,
     push,
     tokens,
+    tools,
 )
 from app.api import (
     settings as settings_api,
@@ -60,6 +61,7 @@ app.include_router(progress.router)
 app.include_router(push.router)
 app.include_router(settings_api.router)
 app.include_router(tokens.router)
+app.include_router(tools.router)
 # Registered before the frontend's catch-all route so /mcp reaches the MCP server.
 app.router.routes.append(Route("/mcp", mcp_endpoint, methods=["GET", "POST", "DELETE"]))
 

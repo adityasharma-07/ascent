@@ -21,6 +21,8 @@ class Reflection(Base):
     mood: Mapped[int | None] = mapped_column(SmallInteger)
     energy: Mapped[int | None] = mapped_column(SmallInteger)
     best_part: Mapped[str | None] = mapped_column(Text)
+    did: Mapped[str | None] = mapped_column(Text)
+    learned: Mapped[str | None] = mapped_column(Text)
     hardest: Mapped[str | None] = mapped_column(Text)
     tomorrow: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(

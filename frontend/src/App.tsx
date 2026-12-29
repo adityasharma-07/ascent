@@ -11,6 +11,7 @@ import { ProgressPage } from "./pages/ProgressPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TodayPage } from "./pages/TodayPage";
 import { api, ApiError } from "./services/api";
+import { SettingsContext } from "./settingsContext";
 import type { Settings, User } from "./types/api";
 
 export default function App() {
@@ -65,7 +66,7 @@ export default function App() {
   if (user === undefined) return <Forest />;
 
   return (
-    <>
+    <SettingsContext.Provider value={settings}>
       <Forest />
       {showBackground && settings?.ambient_fireflies !== false && <Fireflies />}
       <Routes>
@@ -103,6 +104,6 @@ export default function App() {
         )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </>
+    </SettingsContext.Provider>
   );
 }

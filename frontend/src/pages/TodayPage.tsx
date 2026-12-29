@@ -1,27 +1,48 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AddBlockForm } from "../components/AddBlockForm";
 import { BlockRow } from "../components/BlockRow";
+import { CaptureSheet } from "../components/CaptureSheet";
 import { DayPlayback } from "../components/DayPlayback";
+import { EndDaySheet } from "../components/EndDaySheet";
 import { PlanWithAI } from "../components/PlanWithAI";
+import { RecoverSheet } from "../components/RecoverSheet";
 import { PlusIcon } from "../components/icons";
-import { Sheet } from "../components/Sheet";
 import { Rings } from "../components/Rings";
+import { Sheet } from "../components/Sheet";
+import { TimerBanner } from "../components/TimerBanner";
+import { TimerSheet } from "../components/TimerSheet";
+import { WakeFlow } from "../components/WakeFlow";
 import { WaterBottles } from "../components/WaterBottles";
 import { api } from "../services/api";
-import type { DaySummary } from "../types/api";
+import { useSettings } from "../settingsContext";
+import type { DaySummary, TimerInfo } from "../types/api";
 import { nowAndNext } from "../utils/nowNext";
 import { minutesIntoPlanDay, planDay, rangeLabel, shiftDay } from "../utils/time";
 
 const WELCOMED_KEY = "ascent.welcomed";
 
+type Sheets =
+  | { kind: "add"; title?: string }
+  | { kind: "tools" }
+  | { kind: "recover" }
+  | { kind: "capture" }
+  | { kind: "endday" }
+  | { kind: "wake" }
+  | { kind: "timer"; timer: TimerInfo["kind"] };
+
 export function TodayPage() {
+  const settings = useSettings();
   const [day, setDay] = useState(planDay());
   const [summary, setSummary] = useState<DaySummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const csvInput = useRef<HTMLInputElement>(null);
   const [playing, setPlaying] = useState(false);
-  const [sheet, setSheet] = useState<"add" | null>(null);
+  const [sheet, setSheet] = useState<Sheets | null>(null);
+  const [timerKey, setTimerKey] = useState(0);
+  const [wakeDone, setWakeDone] = useState(
+    () => !!localStorage.getItem(`ascent.wake.${planDay()}`),
+  );
   // First visit on this device opens the welcome; afterwards the toolbar button does.
   const [planner, setPlanner] = useState<"welcome" | "plan" | null>(() =>
     localStorage.getItem(WELCOMED_KEY) ? null : "welcome",
@@ -40,12 +61,16 @@ export function TodayPage() {
       },
       (e: Error) => setError(e.message),
     );
+    setWakeDone(!!localStorage.getItem(`ascent.wake.${day}`));
   }, [day]);
 
   useEffect(reload, [reload]);
 
   const isToday = day === planDay();
+  const hour = new Date().getHours();
   const { now, next } = summary && isToday ? nowAndNext(summary.blocks, minutesIntoPlanDay()) : {};
+  const showWake = isToday && hour >= 4 && hour < 13 && !wakeDone;
+  const windingDown = isToday && (hour >= 20 || hour < 4);
 
   async function importCsv(file: File) {
     try {
@@ -68,6 +93,7 @@ export function TodayPage() {
     setSummary(await (action === "log" ? api.logWater(day) : api.undoWater(day)));
   }
 
+  const close = () => setSheet(null);
   const heading = new Date(`${day}T12:00:00`).toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
@@ -106,6 +132,8 @@ export function TodayPage() {
 
       {summary && (
         <>
+          {isToday && <TimerBanner refreshKey={timerKey} />}
+
           <section className="card hero">
             <Rings score={summary.score} rings={summary.rings} />
             {isToday && (
@@ -127,7 +155,30 @@ export function TodayPage() {
                 )}
               </div>
             )}
+            {summary.recovered && <p className="recovered small">You turned this day around.</p>}
           </section>
+
+          {showWake && (
+            <section className="card stack wake-card">
+              <h2 className="card-title">You're up.</h2>
+              <p className="muted small">Morning starts the night before, but today starts now.</p>
+              <button className="primary" onClick={() => setSheet({ kind: "wake" })}>
+                Start the wake flow
+              </button>
+            </section>
+          )}
+
+          {windingDown && (
+            <section className="card stack">
+              <h2 className="card-title">Winding down</h2>
+              <div className="row-buttons">
+                <button className="primary" onClick={() => setSheet({ kind: "endday" })}>
+                  End the day
+                </button>
+                <button onClick={() => setPlaying(true)}>See your day</button>
+              </div>
+            </section>
+          )}
 
           <section className="card">
             <WaterBottles
@@ -162,9 +213,12 @@ export function TodayPage() {
 
           <div className="plan-head">
             <h2>Plan</h2>
-            <button onClick={() => setSheet("add")}>
-              <PlusIcon /> Add
-            </button>
+            <span className="row-buttons">
+              <button onClick={() => setSheet({ kind: "tools" })}>Tools</button>
+              <button onClick={() => setSheet({ kind: "add" })}>
+                <PlusIcon /> Add
+              </button>
+            </span>
           </div>
 
           {summary.blocks.length === 0 ? (
@@ -174,7 +228,7 @@ export function TodayPage() {
                 <button className="primary" onClick={() => setPlanner("plan")}>
                   Plan it with your assistant
                 </button>
-                <button onClick={() => setSheet("add")}>Add a block</button>
+                <button onClick={() => setSheet({ kind: "add" })}>Add a block</button>
               </div>
             </div>
           ) : (
@@ -190,12 +244,12 @@ export function TodayPage() {
             </ol>
           )}
 
-          {sheet && (
-            <Sheet title="Add to this day" onClose={() => setSheet(null)}>
+          {sheet?.kind === "add" && (
+            <Sheet title="Add to this day" onClose={close}>
               <div className="sheet-actions">
                 <button
                   onClick={() => {
-                    setSheet(null);
+                    close();
                     setPlanner("plan");
                   }}
                 >
@@ -203,29 +257,86 @@ export function TodayPage() {
                 </button>
                 <button
                   onClick={() => {
-                    setSheet(null);
+                    close();
                     csvInput.current?.click();
                   }}
                 >
                   Import a CSV
                 </button>
-                <button
-                  onClick={() => {
-                    setSheet(null);
-                    setPlaying(true);
-                  }}
-                >
-                  Play back the day
-                </button>
               </div>
               <AddBlockForm
                 day={day}
+                initialTitle={sheet.title}
                 onAdded={() => {
-                  setSheet(null);
+                  close();
                   reload();
                 }}
               />
             </Sheet>
+          )}
+
+          {sheet?.kind === "tools" && (
+            <Sheet title="Tools" onClose={close}>
+              <div className="sheet-actions">
+                <button onClick={() => setSheet({ kind: "recover" })}>Recover the day</button>
+                <button onClick={() => setSheet({ kind: "timer", timer: "shower" })}>Shower</button>
+                <button onClick={() => setSheet({ kind: "timer", timer: "scroll" })}>
+                  Scroll on purpose
+                </button>
+                <button onClick={() => setSheet({ kind: "timer", timer: "nap" })}>Nap</button>
+                <button onClick={() => setSheet({ kind: "capture" })}>Inbox</button>
+                <button
+                  onClick={() => {
+                    close();
+                    setPlaying(true);
+                  }}
+                >
+                  See your day
+                </button>
+                <button onClick={() => setSheet({ kind: "endday" })}>End the day</button>
+              </div>
+            </Sheet>
+          )}
+
+          {sheet?.kind === "recover" && (
+            <RecoverSheet day={day} blocks={summary.blocks} onClose={close} onChange={reload} />
+          )}
+          {sheet?.kind === "timer" && (
+            <TimerSheet
+              kind={sheet.timer}
+              onClose={close}
+              onStarted={() => setTimerKey((k) => k + 1)}
+            />
+          )}
+          {sheet?.kind === "capture" && (
+            <CaptureSheet
+              onClose={close}
+              onAddBlock={(title) => setSheet({ kind: "add", title })}
+            />
+          )}
+          {sheet?.kind === "endday" && (
+            <EndDaySheet
+              day={day}
+              onClose={close}
+              onPlanTomorrow={() => {
+                close();
+                setDay(shiftDay(day, 1));
+                setPlanner("plan");
+              }}
+              onPlayback={() => {
+                close();
+                setPlaying(true);
+              }}
+            />
+          )}
+          {sheet?.kind === "wake" && (
+            <WakeFlow
+              day={day}
+              blocks={summary.blocks}
+              wakeMin={settings?.wake_min ?? 450}
+              onClose={close}
+              onChange={reload}
+            />
           )}
         </>
       )}

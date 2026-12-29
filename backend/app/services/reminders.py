@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import session as database
-from app.models import Block, BlockState, User, UserSettings
+from app.models import Block, BlockState, Timer, User, UserSettings
 from app.models.push import PushSubscription, SentReminder
 from app.services import blocks as blocks_svc
 from app.services import push
@@ -113,6 +113,25 @@ def run_once(db: Session, now_utc: datetime | None = None) -> int:
     return sent
 
 
+TIMER_TITLES = {"nap": "Nap is up", "shower": "Shower time is up", "scroll": "Scroll time is up"}
+
+
+def run_timers(db: Session, now_utc: datetime | None = None) -> int:
+    """Notify for timers that have ended. A timer is marked first, so it is never sent twice."""
+    now_utc = now_utc or datetime.now(UTC)
+    ended = db.scalars(
+        select(Timer).where(
+            Timer.notified.is_(False), Timer.dismissed.is_(False), Timer.ends_at <= now_utc
+        )
+    ).all()
+    sent = 0
+    for timer in ended:
+        timer.notified = True
+        db.commit()
+        sent += push.notify(db, timer.user_id, TIMER_TITLES.get(timer.kind, "Timer"), "Time's up.")
+    return sent
+
+
 async def loop(interval_s: int = 60) -> None:
     """Checks every minute. A failure is logged and the loop carries on."""
     while True:
@@ -126,3 +145,4 @@ async def loop(interval_s: int = 60) -> None:
 def _tick() -> None:
     with database.SessionLocal() as db:
         run_once(db)
+        run_timers(db)
