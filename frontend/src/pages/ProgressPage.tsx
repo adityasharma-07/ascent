@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
+import { DayPlayback } from "../components/DayPlayback";
+import { Heatmap } from "../components/Heatmap";
+import { Journal } from "../components/Journal";
 import { ScoreChart } from "../components/ScoreChart";
+import { WeeklyReviewCard } from "../components/WeeklyReviewCard";
 import { api } from "../services/api";
 import type { Progress } from "../types/api";
 import { planDay } from "../utils/time";
@@ -16,6 +20,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 export function ProgressPage() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<string | null>(null);
 
   useEffect(() => {
     api.progress(planDay()).then(setProgress, (e: Error) => setError(e.message));
@@ -49,6 +54,12 @@ export function ProgressPage() {
       </div>
 
       <div className="card">
+        <h3 className="section-title">Heatmap</h3>
+        <Heatmap days={progress.days} onOpen={setPlaying} />
+        <p className="muted small">Tap a day to look back at it.</p>
+      </div>
+
+      <div className="card">
         <h3 className="section-title">This week</h3>
         <ul className="week">
           {week.map((d) => (
@@ -64,6 +75,9 @@ export function ProgressPage() {
           {progress.water_goal_quarters / 4} bottles a day on average.
         </p>
       </div>
+      <WeeklyReviewCard week={planDay()} />
+      <Journal />
+      {playing && <DayPlayback day={playing} onClose={() => setPlaying(null)} />}
     </section>
   );
 }

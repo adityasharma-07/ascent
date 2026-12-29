@@ -99,6 +99,17 @@ export interface Reflection {
   tomorrow: string | null;
 }
 
+export interface WeeklyReview {
+  week_start?: string;
+  went_well: string | null;
+  broke_down: string | null;
+  adjustment: string | null;
+}
+
+export interface JournalEntry extends Reflection {
+  day: string;
+}
+
 export interface PlaybackItem {
   kind: "block" | "firefly";
   title: string;
