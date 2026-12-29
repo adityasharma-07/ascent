@@ -3,6 +3,7 @@ from app.models.firefly import Firefly, FireflyPhoto
 from app.models.photo import Photo
 from app.models.push import AppSecret, PushSubscription, SentReminder
 from app.models.reflection import Reflection
+from app.models.review import WeeklyReview
 from app.models.settings import UserSettings
 from app.models.token import ApiToken
 from app.models.tools import Capture, Recovery, Timer
@@ -28,4 +29,5 @@ __all__ = [
     "User",
     "UserSettings",
     "WaterLog",
+    "WeeklyReview",
 ]

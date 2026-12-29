@@ -8,7 +8,9 @@ import type {
   NewApiToken,
   NewBlock,
   Playback,
+  JournalEntry,
   Progress,
+  WeeklyReview,
   Capture,
   Reflection,
   Settings,
@@ -80,6 +82,11 @@ export const api = {
   undoWater: (day: string) =>
     request<DaySummary>(`/api/days/${day}/water/last`, { method: "DELETE" }),
 
+  review: (week: string) => request<WeeklyReview | null>(`/api/progress/review/${week}`),
+  saveReview: (week: string, body: WeeklyReview) =>
+    request<WeeklyReview>(`/api/progress/review/${week}`, { method: "PUT", body: json(body) }),
+  journal: (q = "") =>
+    request<JournalEntry[]>(`/api/progress/journal?${new URLSearchParams({ q })}`),
   progress: (end: string) => request<Progress>(`/api/progress?end=${end}`),
   playback: (day: string) => request<Playback>(`/api/days/${day}/playback`),
   reflection: (day: string) => request<Reflection | null>(`/api/days/${day}/reflection`),
