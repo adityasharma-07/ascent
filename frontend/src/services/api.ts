@@ -10,6 +10,7 @@ import type {
   Playback,
   Progress,
   Reflection,
+  Settings,
   User,
 } from "../types/api";
 
@@ -120,6 +121,16 @@ export const api = {
   createToken: (name: string) =>
     request<NewApiToken>("/api/tokens", { method: "POST", body: json({ name }) }),
   revokeToken: (id: string) => request<void>(`/api/tokens/${id}`, { method: "DELETE" }),
+
+  settings: () => request<Settings>("/api/settings"),
+  saveSettings: (settings: Settings) =>
+    request<Settings>("/api/settings", { method: "PUT", body: json(settings) }),
+  pushKey: () => request<{ public_key: string }>("/api/push/key"),
+  pushSubscribe: (subscription: PushSubscriptionJSON) =>
+    request<void>("/api/push/subscribe", { method: "POST", body: json(subscription) }),
+  pushUnsubscribe: (endpoint: string) =>
+    request<void>("/api/push/unsubscribe", { method: "POST", body: json({ endpoint }) }),
+  pushTest: () => request<{ sent: number }>("/api/push/test", { method: "POST" }),
 
   photoUrl: (photoId: string) => `${API_BASE_URL}/api/photos/${photoId}`,
 };
