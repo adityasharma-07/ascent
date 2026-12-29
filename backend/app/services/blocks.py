@@ -82,6 +82,8 @@ def undo_water(db: Session, user: User, day: date) -> None:
         db.execute(delete(WaterLog).where(WaterLog.id == latest))
 
 
-def day_score(blocks: list[Block], quarters: int) -> DayScore:
+def day_score(
+    blocks: list[Block], quarters: int, goal_quarters: int = WATER_GOAL_QUARTERS
+) -> DayScore:
     facts = [BlockFact(b.category, b.state.value, b.is_optional) for b in blocks]
-    return score_day(facts, quarters, WATER_GOAL_QUARTERS)
+    return score_day(facts, quarters, goal_quarters)

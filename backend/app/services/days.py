@@ -9,6 +9,7 @@ from app.models import BlockState, Firefly, Photo, Reflection, User
 from app.schemas.blocks import Rings
 from app.schemas.days import Playback, PlaybackItem, PlaybackSummary, ReflectionIn, ReflectionOut
 from app.services import blocks as svc
+from app.services import settings as settings_svc
 
 
 def get_reflection(db: Session, user: User, day: date) -> Reflection | None:
@@ -63,7 +64,8 @@ def playback(db: Session, user: User, day: date) -> Playback:
             )
 
     quarters = svc.water_quarters(db, user, day)
-    score = svc.day_score(blocks, quarters)
+    goal = settings_svc.water_goal_quarters(db, user)
+    score = svc.day_score(blocks, quarters, goal)
     reflection = get_reflection(db, user, day)
     return Playback(
         day=day,
@@ -74,7 +76,7 @@ def playback(db: Session, user: User, day: date) -> Playback:
             done=sum(b.state == BlockState.done for b in blocks),
             planned=sum(b.state != BlockState.skipped for b in blocks),
             water_quarters=quarters,
-            water_goal_quarters=svc.WATER_GOAL_QUARTERS,
+            water_goal_quarters=goal,
         ),
         reflection=ReflectionOut.model_validate(reflection) if reflection else None,
     )

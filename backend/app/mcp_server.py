@@ -25,6 +25,7 @@ from app.database import session as database
 from app.models import Block, BlockState, User, WaterLog
 from app.services import blocks as svc
 from app.services import fireflies, tokens
+from app.services import settings as settings_svc
 from app.services.csv_import import CATEGORIES, CUTOFF_MIN, parse_time
 
 INSTRUCTIONS = """Ascent is the user's daily planner. Each day is a list of time blocks,
@@ -144,12 +145,13 @@ def get_day(day: str) -> dict:
         d = _day(day)
         blocks = svc.blocks_for_day(db, user, d)
         quarters = svc.water_quarters(db, user, d)
-        score = svc.day_score(blocks, quarters)
+        goal = settings_svc.water_goal_quarters(db, user)
+        score = svc.day_score(blocks, quarters, goal)
         return {
             "day": d.isoformat(),
             "score": score.score,
             "rings": {"body": score.body, "mind": score.mind, "life": score.life},
-            "water_bottles": f"{quarters / 4:g} of {svc.WATER_GOAL_QUARTERS // 4}",
+            "water_bottles": f"{quarters / 4:g} of {goal // 4}",
             "blocks": [_block_info(b) for b in blocks],
         }
 
@@ -164,7 +166,9 @@ def get_week(end_day: str) -> list[dict]:
         for offset in range(6, -1, -1):
             d = last - timedelta(days=offset)
             blocks = svc.blocks_for_day(db, user, d)
-            score = svc.day_score(blocks, svc.water_quarters(db, user, d))
+            score = svc.day_score(
+                blocks, svc.water_quarters(db, user, d), settings_svc.water_goal_quarters(db, user)
+            )
             week.append(
                 {
                     "day": d.isoformat(),
@@ -283,7 +287,7 @@ def log_water(day: str, quarters: int = Field(default=1, ge=1, le=12)) -> str:
         db.add_all(WaterLog(user_id=user.id, day=d) for _ in range(quarters))
         db.commit()
         total = svc.water_quarters(db, user, d)
-        return f"{total / 4:g} of {svc.WATER_GOAL_QUARTERS // 4} bottles"
+        return f"{total / 4:g} of {settings_svc.water_goal_quarters(db, user) // 4} bottles"
 
 
 @server.tool()

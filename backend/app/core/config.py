@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     max_video_bytes: int = 45 * 1024 * 1024
 
     # Production serves the built frontend from the API so both share one origin.
+    # Checks every minute for notifications that are due; tests turn it off.
+    reminders_enabled: bool = True
+
     serve_frontend: bool = False
     frontend_dist: str = "frontend/dist"
 
