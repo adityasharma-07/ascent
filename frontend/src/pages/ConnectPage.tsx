@@ -52,6 +52,7 @@ export function ConnectPage() {
 
   return (
     <>
+      <h2 className="page-title">Connect an assistant</h2>
       <p className="muted intro">
         Connect Ascent to an AI assistant that supports MCP. It can then read your plan, build or
         rearrange your day, log water and pull memories from your jar. Finishing a block still takes

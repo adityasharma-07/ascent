@@ -1241,3 +1241,11 @@ input[type="checkbox"][role="switch"]:checked::after {
 .journal p {
   margin: 4px 0;
 }
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-top: 6px;
+}
