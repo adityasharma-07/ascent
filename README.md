@@ -4,9 +4,9 @@ Ascent is a day planner where you finish each block of your day by taking a phot
 
 Live demo: https://ascent-qoce.onrender.com. It runs on a free hosting tier, so the first load after a quiet spell can take up to a minute. Create an account with any email and password to try it. There is no shared demo login.
 
-![Today page showing three score rings, water bottles and a list of time blocks, with the first finished block showing its photo](docs/images/today-desktop.png)
+![Today page with the score rings, a winding-down card, water bottles and the first finished blocks](docs/images/today-phone.png)
 
-*The Today page: the day's blocks, the score rings and water.*
+*The Today page: score rings, water and the day's blocks, with a Tools sheet for the rest.*
 
 ## What makes it different
 
@@ -14,23 +14,31 @@ Photo proof. Every block asks for a photo when you finish it. You can turn that 
 
 Planning with your own assistant. Ascent never calls an AI model. You use the assistant you already have, in one of two ways. Copy the planning prompt into any chat assistant, answer its questions, and upload the CSV it produces. Or connect an assistant that supports MCP, and it reads and edits your plan directly with a token you create in the app.
 
+## Also in the app
+
+Quick tools on Today. A wake flow for the morning, a recover flow for a day that went sideways, nap, shower and scroll timers, an inbox for loose thoughts, and an end-of-day set of five questions. Timers run on the server, so the alert can still arrive if the app is closed.
+
+Reminders. Blocks starting soon, water when you're behind, and a nudge to plan tomorrow are sent as web push notifications. Each one can be switched off in Settings. On an iPhone the app has to be added to the Home Screen first.
+
+Looking back. A 30-day heatmap where tapping a day opens its playback, a weekly review, and a searchable journal of your reflections that exports to Markdown. Fireflies can be searched, filtered by month, archived and replayed, and after a low-scoring day Today can offer one of them.
+
+Your data. Settings can download everything as a zip, photos included, and restore from one without changing what is already there.
+
 ## Screenshots
 
-![Phone recording of a block being finished: the page scrolls to Lunch, the camera takes a photo of a bowl of noodles, and Lunch turns done with the photo attached while the score rises](docs/images/complete-with-photo.gif)
-
-*Finishing a block by taking a photo.*
-
-| ![Fireflies page with a form for adding a memory with photos or videos, and a card showing a bowling alley photo](docs/images/fireflies-phone.png) | ![Memory jar with glowing dots for each saved moment and a campus sunset photo pulled out below it](docs/images/jar-phone.png) |
+| ![Fireflies page with search, year and month filters and a card showing a sunset](docs/images/fireflies-phone.png) | ![Memory jar with a few glowing dots and a button to open it](docs/images/jar-phone.png) |
 |:-:|:-:|
-| Saved moments, with photos, videos and captions. | The jar, with one memory pulled out. |
+| Saved moments, searchable and grouped by month. | The jar. |
 
-| ![Day playback showing a full-screen photo of a leaf-covered trail, segmented progress bars across the top and the block's time and title below](docs/images/playback-phone.png) | ![End of the playback showing the day's score, blocks done and water, with a reflection form filled in with mood, energy and short notes](docs/images/reflection-phone.png) |
+| ![Progress page with streak and averages, a bar chart of 30 daily scores, and the start of a heatmap](docs/images/progress-phone.png) | ![Heatmap of the last 30 days in shades of green, one square per day](docs/images/heatmap-phone.png) |
 |:-:|:-:|
-| Day Playback steps through the day's photos. | The last slide: the day's totals and a short reflection. |
+| Streak, averages and the daily score chart. | The heatmap. Tap a day to replay it. |
 
-![Connect AI page showing a new access token and the Claude Code setup command, with two connections listed below](docs/images/connect-ai-desktop.png)
+| ![Tools sheet listing recover the day, shower, scroll on purpose, nap, inbox, see your day and end the day](docs/images/tools-phone.png) | ![Settings with notification switches and day times](docs/images/settings-phone.png) |
+|:-:|:-:|
+| The Tools sheet on Today. | Reminders, day times, water and look. |
 
-*Creating an access token and copying the setup for an assistant. The token shown is a placeholder.*
+The screenshots use throwaway demo data.
 
 ## How it works
 
